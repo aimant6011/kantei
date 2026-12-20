@@ -149,6 +149,11 @@
     }
   ];
 
+  var GREETING = [
+    'この度は、数あるショップの中から salon de aimant をお選びいただき、心より感謝申し上げます。',
+    'フランス語で「磁石」や「愛おしい存在」を意味する店名のように、あなたが本来持つ美しさと幸運をそっと引き寄せられるよう、さとう式リンパケアの理論と陰陽五行の知恵を掛け合わせて、世界にひとつだけのイヤーカフをお仕立ていたしました。'
+  ];
+
   var MONTH_SEASON = [3, 3, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3];
   var MONTH_WORD = ['真冬', '晩冬', '早春', '春', '晩春', '初夏', '盛夏', '晩夏', '初秋', '秋', '晩秋', '初冬'];
   var HOUR_WORD = ['真夜中', '夜明け前', '夜明け', '早朝', '朝', '昼前', '真昼', '昼下がり', '夕方', '夕暮れ', '宵', '夜更け'];
@@ -298,57 +303,76 @@
     r.kiyou.forEach(function (e) { e.colors.forEach(function (c) { colors.push('<li><i style="background:' + c.hex + '"></i>' + c.name + '</li>'); }); });
     var stones = r.kiyou.map(function (e) { return '<li><b>' + e.stone.name + '</b>（' + e.name + '）　' + e.stone.text + '</li>'; }).join('');
 
-    var page1 = '' +
-      '<div class="cert-page"><div class="cert-frame">' +
+    var i = r.input;
+    var birthLines = [i.year + '年' + i.month + '月' + i.day + '日' + (r.k.hasTime ? ' ' + formatTime(i.hour, i.minute) : '') + '生まれ'];
+    var sub = [];
+    if (i.place) sub.push(i.place + '出身');
+    if (i.gender) sub.push(i.gender);
+    if (sub.length) birthLines.push(sub.join('　'));
+
+    // 表紙（1ページ目）
+    var cover = '' +
+      '<div class="cert-page pg-1 cover"><div class="cert-frame">' +
         '<header class="cert-header">' +
           '<p class="cert-brand">salon de aimant</p>' +
-          '<h2 class="cert-title">陰陽五行・イヤーカフ鑑定書</h2>' +
+          '<h2 class="cert-title">陰陽五行・<wbr>イヤーカフ鑑定書</h2>' +
           '<p class="cert-sub">FIVE ELEMENTS &amp; EAR CUFF READING</p>' +
         '</header>' +
         '<div class="cert-divider">✦</div>' +
-        '<p class="cert-name">' + esc(r.input.name) + '<small>様</small></p>' +
-        '<p class="cert-meta">' + esc(birthText(r)) + '　／　鑑定日 ' + formatDate(r.date) + '</p>' +
-
         '<figure class="cert-scene">' +
           '<div class="scene-art">' + sceneSvg(r) + '</div>' +
           '<figcaption>あなたの命式の風景 ― <b>' + esc(r.title) + '</b></figcaption>' +
         '</figure>' +
-
-        '<div class="cert-data">' +
-          '<div class="cert-chart">' + ch.table + '</div>' +
-          '<div class="cert-side">' + ch.bars + ch.summary + '</div>' +
+        '<div class="cover-who">' +
+          '<p class="cert-name">' + esc(i.name) + '<small>様</small></p>' +
+          birthLines.map(function (x) { return '<p class="cert-meta">' + esc(x) + '</p>'; }).join('') +
+          '<p class="cert-meta">鑑定日　' + formatDate(r.date) + '</p>' +
         '</div>' +
-
-        '<section class="cert-section">' +
-          '<h3><span class="num">1</span>生まれ持った気質 ― あなたの中の自然</h3>' +
-          s.s1.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') +
-        '</section>' +
-        '<p class="cert-continue">裏面へ続きます ✦</p>' +
       '</div></div>';
 
+    // 2ページ目：ごあいさつと命式
     var page2 = '' +
-      '<div class="cert-page"><div class="cert-frame">' +
-        '<div class="cert-page-head"><p class="cert-brand">salon de aimant</p><span>' + esc(r.name) + '　陰陽五行・イヤーカフ鑑定書</span></div>' +
-
+      '<div class="cert-page pg-2"><div class="cert-frame">' +
+        '<section class="cert-greeting">' +
+          '<h3>ごあいさつ</h3>' +
+          GREETING.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') +
+        '</section>' +
         '<section class="cert-section">' +
-          '<h3><span class="num">2</span>エネルギーバランスと補うと良い五行・開運カラー</h3>' +
+          '<h3>あなたの命式</h3>' +
+          '<div class="cert-data">' +
+            '<div class="cert-chart">' + ch.table + '</div>' +
+            '<div class="cert-side">' + ch.bars + ch.summary + '</div>' +
+          '</div>' +
+        '</section>' +
+      '</div></div>';
+
+    // 3ページ目：気質とバランス
+    var page3 = '' +
+      '<div class="cert-page pg-3"><div class="cert-frame">' +
+        '<section class="cert-section">' +
+          '<h3><span class="num">1</span>生まれ持った気質 ―<wbr> あなたの中の自然</h3>' +
+          s.s1.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') +
+        '</section>' +
+        '<section class="cert-section">' +
+          '<h3><span class="num">2</span>エネルギーバランスと<wbr>補うと良い五行・<wbr>開運カラー</h3>' +
           s.s2.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') +
           '<ul class="color-chips" aria-label="開運カラー">' + colors.join('') + '</ul>' +
         '</section>' +
+      '</div></div>';
 
+    // 4ページ目（裏表紙）：天然石・イヤーカフ・結び
+    var page4 = '' +
+      '<div class="cert-page pg-4"><div class="cert-frame">' +
         '<section class="cert-section">' +
-          '<h3><span class="num">3</span>あなたに寄り添うおすすめの天然石</h3>' +
+          '<h3><span class="num">3</span>あなたに寄り添う<wbr>おすすめの天然石</h3>' +
           '<p>' + esc(s.s3) + '</p>' +
           '<ul class="stones">' + stones + '</ul>' +
         '</section>' +
-
         '<section class="cert-section">' +
-          '<h3><span class="num">4</span>巡りを整えるセルフケアとイヤーカフ活用のワンポイント</h3>' +
+          '<h3><span class="num">4</span>巡りを整えるセルフケアと<wbr>イヤーカフ活用のワンポイント</h3>' +
           '<p>' + esc(s.s4) + '</p>' +
           '<p class="earcuff">' + esc(s.earcuff) + '</p>' +
         '</section>' +
-
-
         '<p class="cert-closing">' + esc(r.closing) + '</p>' +
         '<footer class="cert-footer">' +
           '<p class="cert-brand">salon de aimant</p>' +
@@ -357,7 +381,9 @@
         '</footer>' +
       '</div></div>';
 
-    return page1 + page2;
+    // A4を2つ折りにする冊子の面付け：外側 [4｜1]、内側 [2｜3]（画面ではページ順に並べる）
+    return '<div class="sheet">' + page4 + cover + '</div>' +
+      '<div class="sheet">' + page2 + page3 + '</div>';
   }
 
   function buildPlainText(r) {
@@ -372,6 +398,9 @@
     L.push(r.name);
     L.push(birthText(r));
     L.push('鑑定日：' + formatDate(r.date));
+    L.push('');
+    L.push('【ごあいさつ】');
+    GREETING.forEach(function (x) { L.push(x); });
     L.push('');
     L.push('【あなたの命式の風景】' + r.title);
     L.push('【命式】' + cols.map(function (c) { var d = k.detail[c]; return label[c] + ' ' + (d ? STEMS[d.stem] + BRANCHES[d.branch] : '―'); }).join('／'));

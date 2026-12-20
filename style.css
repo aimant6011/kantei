@@ -378,8 +378,11 @@ select:disabled {
    ========================================================= */
 .certificate {
   --c-size: 15px;
-  max-width: 760px;
+  max-width: 600px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4em;
   font-size: var(--c-size);
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
@@ -393,9 +396,14 @@ select:disabled {
   box-shadow: 0 2px 14px rgba(150, 110, 95, 0.14);
 }
 
-.cert-page + .cert-page {
-  margin-top: 1.4em;
+/* 冊子の面付け用のまとまり。画面ではページ順（表紙→2→3→4）に並べる */
+.sheet {
+  display: contents;
 }
+.pg-1 { order: 1; }
+.pg-2 { order: 2; }
+.pg-3 { order: 3; }
+.pg-4 { order: 4; }
 
 @container (max-width: 520px) {
   .certificate {
@@ -547,15 +555,59 @@ select:disabled {
 
 /* 命式の風景（自然の絵）と命式・五行バランス */
 .cert-scene {
-  width: 56%;
+  width: 92%;
   margin: 0.8em auto 0;
 }
 
-@container (max-width: 520px) {
-  .cert-scene {
-    width: 86%;
-  }
+/* 表紙 */
+.cover .cert-frame {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
 }
+.cover .cert-header {
+  margin-top: 0.6em;
+}
+.cover .cert-title {
+  font-size: 1.5em;
+  line-height: 1.4;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+.cover-who {
+  margin: 1.4em 0 0.6em;
+}
+.cover-who .cert-name {
+  margin-bottom: 0.4em;
+}
+.cover-who .cert-meta {
+  margin: 0.15em 0 0;
+}
+
+/* ごあいさつ */
+.cert-greeting {
+  margin: 0.2em 0 1.1em;
+  padding: 0.9em 1.1em;
+  border: 1px solid var(--gold-light);
+  border-radius: 10px;
+  background: rgba(247, 236, 230, 0.45);
+}
+.cert-greeting h3 {
+  margin: 0 0 0.5em;
+  font-family: var(--cute);
+  font-weight: 500;
+  font-size: 1.08em;
+  text-align: center;
+  letter-spacing: 0.2em;
+  color: #9a6a5f;
+}
+.cert-greeting p {
+  margin: 0.35em 0 0;
+  line-height: 1.85;
+}
+
+
 .scene-art {
   aspect-ratio: 600 / 280;
   overflow: hidden;
@@ -588,7 +640,7 @@ select:disabled {
 
 .cert-data {
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  grid-template-columns: 1fr;
   gap: 0.9em;
   align-items: stretch;
   margin: 0.7em 0 0.2em;
@@ -598,6 +650,13 @@ select:disabled {
   .cert-data {
     grid-template-columns: 1fr;
   }
+}
+
+.cert-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 0.4em 1.2em;
+  align-items: center;
 }
 
 .cert-chart,
@@ -612,12 +671,6 @@ select:disabled {
   align-items: center;
 }
 
-.cert-side {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.5em;
-}
 
 .cert-chart .pillars {
   width: 100%;
@@ -676,6 +729,36 @@ select:disabled {
   padding-top: 0.45em;
   border-top: 1px dashed var(--blush-deep);
   font-size: 0.82em;
+}
+
+.cert-side .judge {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.3em;
+  border-top: none;
+  padding-top: 0;
+  border-left: 1px dashed var(--blush-deep);
+  padding-left: 1em;
+}
+.cert-side .judge div {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.7em;
+}
+.cert-side .judge dt {
+  min-width: 6em;
+}
+
+@container (max-width: 520px) {
+  .cert-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cert-side .judge {
+    border-left: none;
+    padding-left: 0;
+    border-top: 1px dashed var(--blush-deep);
+    padding-top: 0.45em;
+  }
 }
 
 .judge div {
@@ -769,6 +852,9 @@ select:disabled {
 }
 
 .cert-section h3 {
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   font-family: var(--cute);
   display: flex;
   align-items: baseline;
@@ -890,14 +976,14 @@ select:disabled {
    印刷（A4縦。表面・裏面の2ページ＝両面印刷で1枚）
    ========================================================= */
 @page {
-  size: A4 portrait;
+  size: A4 landscape;
   margin: 0;
 }
 
 @media print {
   html,
   body {
-    width: 210mm;
+    width: 297mm;
     margin: 0;
     padding: 0;
     background: #fff !important;
@@ -926,31 +1012,45 @@ select:disabled {
 
   .certificate {
     --c-size: var(--print-size, 10pt);
-    width: 210mm;
+    display: block;
+    width: 297mm;
     max-width: none;
     margin: 0;
   }
 
-  .cert-page {
-    width: 210mm;
-    height: 296mm; /* 297mmちょうどだと白紙のページが出る環境があるため */
-    margin: 0 !important;
-    padding: 7mm;
-    border-radius: 0;
-    box-shadow: none;
+  .sheet {
+    display: flex;
+    width: 297mm;
+    height: 209mm; /* 210mmちょうどだと白紙のページが出る環境があるため */
     overflow: hidden;
     break-inside: avoid;
     break-after: page;
   }
 
-  .cert-page:last-child {
+  .sheet:last-child {
     break-after: auto;
+  }
+
+  .cert-page {
+    flex: none;
+    order: 0;
+    width: 148.5mm;
+    height: 209mm;
+    margin: 0 !important;
+    padding: 6mm;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
   }
 
   .cert-frame {
     display: flex;
     flex-direction: column;
-    padding: 7mm 9mm 5mm;
+    padding: 6mm 7mm 4.5mm;
+  }
+
+  .cover .cert-frame {
+    justify-content: space-between;
   }
 
   .cert-section p,
@@ -966,35 +1066,50 @@ select:disabled {
     margin: 0.35em auto;
   }
 
-  .cert-closing,
-  .cert-continue {
+  .cert-closing {
     margin-top: auto;
     padding-top: 0.6em;
   }
 }
 
-/* 印刷サイズの自動調整用（画面外でA4と同じ寸法に組んで文字サイズを測る） */
+/* 印刷サイズの自動調整用（画面外で印刷と同じ寸法に組んで文字サイズを測る） */
 .print-measure {
   position: absolute;
   left: -10000px;
   top: 0;
-  width: 210mm;
+  width: 297mm;
   visibility: hidden;
   pointer-events: none;
 }
 
 .print-measure .certificate {
   --c-size: var(--print-size, 10pt);
-  width: 210mm;
+  display: block;
+  width: 297mm;
   max-width: none;
   margin: 0;
 }
 
+.print-measure .sheet {
+  display: flex;
+  width: 297mm;
+  height: 209mm; /* 210mmちょうどだと白紙のページが出る環境があるため */
+  overflow: hidden;
+  break-inside: avoid;
+  break-after: page;
+}
+
+.print-measure .sheet:last-child {
+  break-after: auto;
+}
+
 .print-measure .cert-page {
-  width: 210mm;
-  height: 296mm;
-  margin: 0;
-  padding: 7mm;
+  flex: none;
+  order: 0;
+  width: 148.5mm;
+  height: 209mm;
+  margin: 0 !important;
+  padding: 6mm;
   border-radius: 0;
   box-shadow: none;
   overflow: hidden;
@@ -1003,7 +1118,11 @@ select:disabled {
 .print-measure .cert-frame {
   display: flex;
   flex-direction: column;
-  padding: 7mm 9mm 5mm;
+  padding: 6mm 7mm 4.5mm;
+}
+
+.print-measure .cover .cert-frame {
+  justify-content: space-between;
 }
 
 .print-measure .cert-section p,
@@ -1019,8 +1138,7 @@ select:disabled {
   margin: 0.35em auto;
 }
 
-.print-measure .cert-closing,
-.print-measure .cert-continue {
+.print-measure .cert-closing {
   margin-top: auto;
   padding-top: 0.6em;
 }
