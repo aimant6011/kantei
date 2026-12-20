@@ -1,0 +1,1026 @@
+/* =========================================================
+   salon de aimant — 陰陽五行・イヤーカフ鑑定書作成ツール
+   白ベース × 淡いピンクベージュ × ゴールド
+   ========================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --white: #ffffff;
+  --ivory: #fdfaf7;
+  --blush: #f7ece6;       /* 淡いピンクベージュ */
+  --blush-deep: #ecd6cc;
+  --rose: #c98f89;
+  --gold: #bf9b5f;
+  --gold-light: #e3cfa6;
+  --text: #5b4a45;
+  --text-soft: #8d7b75;
+  --jp: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+  --cute: "Kiwi Maru", "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+  --latin: "Cormorant Garamond", "Times New Roman", serif;
+  --radius: 16px;
+  --shadow: 0 6px 24px rgba(150, 110, 95, 0.12);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--jp);
+  color: var(--text);
+  background:
+    radial-gradient(circle at 10% 0%, #fbefe9 0, transparent 45%),
+    radial-gradient(circle at 100% 30%, #f9f1e4 0, transparent 40%),
+    var(--ivory);
+  line-height: 1.7;
+}
+
+/* ---------- ヘッダー ---------- */
+.site-header {
+  text-align: center;
+  padding: max(28px, env(safe-area-inset-top)) 16px 8px;
+}
+
+.brand {
+  margin: 0;
+  font-family: var(--latin);
+  font-style: italic;
+  font-size: 2rem;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.brand-kana {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  color: var(--text-soft);
+}
+
+.site-title {
+  font-family: var(--cute);
+  display: inline-block;
+  margin: 14px 0 0;
+  padding: 4px 18px;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  border-top: 1px solid var(--gold-light);
+  border-bottom: 1px solid var(--gold-light);
+}
+
+.site-footer {
+  text-align: center;
+  padding: 24px 16px max(24px, env(safe-area-inset-bottom));
+  font-family: var(--latin);
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+/* ---------- レイアウト ---------- */
+.layout {
+  display: grid;
+  gap: 20px;
+  max-width: 1240px;
+  margin: 20px auto 0;
+  padding: 0 16px;
+}
+
+@media (min-width: 960px) {
+  .layout {
+    grid-template-columns: 380px 1fr;
+    align-items: start;
+  }
+  .form-panel {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+.panel {
+  background: var(--white);
+  border: 1px solid var(--blush-deep);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px 18px;
+}
+
+.panel-title {
+  margin: 0 0 16px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+
+.panel-title::before {
+  content: "✦";
+  margin-right: 8px;
+  color: var(--gold);
+  font-size: 0.85em;
+}
+
+/* ---------- フォーム ---------- */
+.field {
+  margin: 0 0 18px;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.field > label,
+.field > legend {
+  display: block;
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.optional {
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--text-soft);
+}
+
+input[type="text"],
+select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 16px; /* iOSのズーム防止 */
+  color: var(--text);
+  background: var(--ivory);
+  border: 1px solid var(--blush-deep);
+  border-radius: 12px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 30px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+input[type="text"]:focus,
+select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(191, 155, 95, 0.18);
+}
+
+.name-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.name-suffix {
+  flex-shrink: 0;
+  font-size: 1.05rem;
+}
+
+.date-selects {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 8px;
+}
+
+.time-selects {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 8px;
+}
+
+select:disabled {
+  opacity: 0.5;
+}
+
+.hint {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+
+.select-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.95rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip span {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 8px 16px;
+  font-size: 0.95rem;
+  background: var(--ivory);
+  border: 1px solid var(--blush-deep);
+  border-radius: 999px;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.chip input:checked + span {
+  background: var(--blush);
+  border-color: var(--rose);
+  color: #7a4f4a;
+}
+
+.chip input:focus-visible + span {
+  box-shadow: 0 0 0 3px rgba(191, 155, 95, 0.25);
+}
+
+.form-error {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  color: #a2514b;
+  background: #fbefee;
+  border-radius: 10px;
+}
+
+/* ---------- ボタン ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 20px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  width: 100%;
+  color: var(--white);
+  background: linear-gradient(135deg, #d6a7a0, #c4938b 55%, #b9946a);
+  box-shadow: 0 6px 16px rgba(196, 147, 139, 0.35);
+}
+
+.btn-outline {
+  color: var(--text);
+  background: var(--white);
+  border-color: var(--gold-light);
+}
+
+.btn-gold {
+  color: var(--white);
+  background: linear-gradient(135deg, #d4b47c, var(--gold));
+}
+
+/* ---------- プレビュー ---------- */
+.preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.preview-head .panel-title {
+  margin: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .toolbar {
+    width: 100%;
+  }
+  .toolbar .btn {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 0.92rem;
+  }
+}
+
+.toast {
+  min-height: 1.4em;
+  margin: 0 0 8px;
+  font-size: 0.88rem;
+  color: var(--gold);
+  text-align: right;
+}
+
+.calc-note {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  background: #fbf5ea;
+  border-left: 3px solid var(--gold);
+  border-radius: 6px;
+}
+
+.calc-note p {
+  margin: 0;
+}
+
+.calc-note p + p {
+  margin-top: 4px;
+}
+
+.cert-scroller {
+  container-type: inline-size;
+}
+
+/* =========================================================
+   鑑定書
+   ========================================================= */
+.certificate {
+  --c-size: 15px;
+  max-width: 760px;
+  margin: 0 auto;
+  font-size: var(--c-size);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* 鑑定書の1ページ（印刷ではA4の1面） */
+.cert-page {
+  background: var(--white);
+  padding: 1.1em;
+  border-radius: 6px;
+  box-shadow: 0 2px 14px rgba(150, 110, 95, 0.14);
+}
+
+.cert-page + .cert-page {
+  margin-top: 1.4em;
+}
+
+@container (max-width: 520px) {
+  .certificate {
+    --c-size: 13.5px;
+  }
+  .cert-page {
+    padding: 0.7em;
+  }
+}
+
+/* 2ページ目の上部 */
+.cert-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.4em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--gold-light);
+}
+
+.cert-page-head .cert-brand {
+  font-size: 1.15em;
+}
+
+.cert-page-head span {
+  font-size: 0.85em;
+  color: var(--text-soft);
+}
+
+.cert-frame {
+  position: relative;
+  height: 100%;
+  padding: 2.2em 2.2em 1.8em;
+  border: 1px solid var(--gold);
+  outline: 1px solid var(--gold-light);
+  outline-offset: -6px;
+  background:
+    radial-gradient(circle at 0 0, rgba(247, 236, 230, 0.9) 0, transparent 30%),
+    radial-gradient(circle at 100% 100%, rgba(247, 236, 230, 0.9) 0, transparent 30%),
+    var(--white);
+}
+
+@container (max-width: 520px) {
+  .cert-frame {
+    padding: 1.6em 1.2em 1.4em;
+  }
+}
+
+/* 四隅の飾り */
+.cert-frame::before,
+.cert-frame::after {
+  content: "❦";
+  position: absolute;
+  color: var(--gold);
+  font-size: 1.1em;
+  line-height: 1;
+}
+
+.cert-frame::before {
+  top: 0.7em;
+  left: 0.8em;
+}
+
+.cert-frame::after {
+  bottom: 0.7em;
+  right: 0.8em;
+  transform: rotate(180deg);
+}
+
+.cert-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 420px;
+  text-align: center;
+  color: var(--text-soft);
+}
+
+.cert-brand {
+  margin: 0;
+  font-family: var(--latin);
+  font-style: italic;
+  font-size: 1.5em;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.cert-header {
+  text-align: center;
+}
+
+.cert-title {
+  font-family: var(--cute);
+  margin: 0.25em 0 0;
+  font-size: 1.55em;
+  font-weight: 500;
+  letter-spacing: 0.25em;
+  text-indent: 0.25em;
+}
+
+.cert-sub {
+  margin: 0.1em 0 0;
+  font-family: var(--latin);
+  font-size: 0.85em;
+  letter-spacing: 0.3em;
+  color: var(--text-soft);
+}
+
+.cert-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  margin: 0.7em auto;
+  max-width: 60%;
+  color: var(--gold);
+  font-size: 0.8em;
+}
+
+.cert-divider::before,
+.cert-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+}
+
+.cert-name {
+  font-family: var(--cute);
+  margin: 0.2em 0 0;
+  text-align: center;
+  font-size: 1.55em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}
+
+.cert-name small {
+  margin-left: 0.3em;
+  font-size: 0.7em;
+}
+
+.cert-meta {
+  margin: 0.2em 0 0;
+  text-align: center;
+  font-size: 0.85em;
+  color: var(--text-soft);
+}
+
+/* 命式の風景（自然の絵）と命式・五行バランス */
+.cert-scene {
+  width: 56%;
+  margin: 0.8em auto 0;
+}
+
+@container (max-width: 520px) {
+  .cert-scene {
+    width: 86%;
+  }
+}
+.scene-art {
+  aspect-ratio: 600 / 280;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid var(--gold-light);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.6);
+  background: var(--blush);
+}
+
+.scene-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cert-scene figcaption {
+  margin-top: 0.35em;
+  text-align: center;
+  font-size: 0.82em;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.cert-scene figcaption b {
+  font-family: var(--cute);
+  font-size: 1.12em;
+  font-weight: 500;
+  color: #9a6a5f;
+}
+
+.cert-data {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 0.9em;
+  align-items: stretch;
+  margin: 0.7em 0 0.2em;
+}
+
+@container (max-width: 520px) {
+  .cert-data {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cert-chart,
+.cert-side {
+  padding: 0.6em 0.8em;
+  background: rgba(247, 236, 230, 0.55);
+  border-radius: 10px;
+}
+
+.cert-chart {
+  display: flex;
+  align-items: center;
+}
+
+.cert-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5em;
+}
+
+.cert-chart .pillars {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78em;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.pillars th,
+.pillars td {
+  padding: 0.12em 0.2em;
+}
+
+.pillars thead th {
+  font-weight: 400;
+  color: var(--text-soft);
+  border-bottom: 1px solid var(--blush-deep);
+}
+
+.pillars tbody th {
+  font-weight: 400;
+  font-size: 0.85em;
+  color: var(--text-soft);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.pillars .r-gz td {
+  font-size: 1.55em;
+  line-height: 1.2;
+}
+
+.pillars .r-small td {
+  font-size: 0.85em;
+  letter-spacing: 0.05em;
+  color: var(--text-soft);
+}
+
+.pillars .r-star td {
+  font-size: 0.9em;
+}
+
+.pillars td.is-day {
+  color: #a0665f;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* 五行の数と判定 */
+.judge {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25em 0.8em;
+  margin: 0;
+  padding-top: 0.45em;
+  border-top: 1px dashed var(--blush-deep);
+  font-size: 0.82em;
+}
+
+.judge div {
+  display: flex;
+  flex-direction: column;
+}
+
+.judge dt {
+  font-size: 0.88em;
+  color: var(--text-soft);
+}
+
+.judge dd {
+  margin: 0;
+  font-weight: 600;
+  color: #8a5d56;
+}
+
+.years {
+  margin: 0.2em 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.years li {
+  font-size: 0.9em;
+  line-height: 1.65;
+}
+
+.years b {
+  font-weight: 600;
+  color: #9a6a5f;
+}
+
+.years b::before {
+  content: "◇ ";
+  color: var(--gold);
+}
+
+.balance {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.balance li {
+  display: grid;
+  grid-template-columns: 2.2em 1fr 1.6em;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 0.85em;
+  line-height: 1.7;
+}
+
+.balance .el {
+  white-space: nowrap;
+  font-weight: 600;
+  text-align: center;
+}
+
+.balance .bar {
+  height: 0.6em;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.balance .bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.balance .pct {
+  text-align: right;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.balance li.is-need .el::after {
+  content: "★";
+  margin-left: 0.1em;
+  font-size: 0.7em;
+  color: var(--gold);
+  vertical-align: super;
+}
+
+/* 本文セクション */
+.cert-section {
+  margin-top: 0.85em;
+}
+
+.cert-section h3 {
+  font-family: var(--cute);
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin: 0 0 0.3em;
+  padding-bottom: 0.2em;
+  font-size: 1.02em;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--blush-deep);
+}
+
+.cert-section h3 .num {
+  font-family: var(--latin);
+  font-size: 1.2em;
+  color: var(--gold);
+}
+
+.cert-section p {
+  margin: 0 0 0.35em;
+  font-size: 0.92em;
+  line-height: 1.75;
+  text-align: justify;
+}
+
+.color-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 0.9em;
+  margin: 0.2em 0 0.3em;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88em;
+}
+
+.color-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.color-chips i {
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.stones {
+  margin: 0.2em 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stones li {
+  margin-bottom: 0.25em;
+  font-size: 0.92em;
+  line-height: 1.7;
+}
+
+.stones b {
+  color: #9a6a5f;
+  font-weight: 600;
+}
+
+.stones b::before {
+  content: "◆ ";
+  color: var(--gold);
+  font-size: 0.8em;
+}
+
+.earcuff {
+  margin-top: 0.4em !important;
+  padding: 0.5em 0.9em;
+  background: #fbf6ec;
+  border-left: 3px solid var(--gold-light);
+  border-radius: 4px;
+}
+
+.cert-continue {
+  margin: 0.8em 0 0;
+  text-align: right;
+  font-size: 0.78em;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+}
+
+.cert-closing {
+  margin: 0.9em 0 0;
+  text-align: center;
+  font-size: 0.95em;
+}
+
+.cert-footer {
+  margin-top: 0.6em;
+  text-align: center;
+}
+
+.cert-footer .cert-brand {
+  font-size: 1.3em;
+}
+
+.cert-footer .kana {
+  margin: 0;
+  font-size: 0.7em;
+  letter-spacing: 0.25em;
+  color: var(--text-soft);
+}
+
+.cert-note {
+  margin: 0.5em 0 0;
+  font-size: 0.68em;
+  color: var(--text-soft);
+  text-align: center;
+}
+
+/* =========================================================
+   印刷（A4縦。表面・裏面の2ページ＝両面印刷で1枚）
+   ========================================================= */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    width: 210mm;
+    margin: 0;
+    padding: 0;
+    background: #fff !important;
+  }
+
+  .site-header,
+  .site-footer,
+  .form-panel,
+  .preview-head,
+  .toast,
+  .calc-note {
+    display: none !important;
+  }
+
+  .layout,
+  .panel,
+  .cert-scroller {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    background: none;
+    max-width: none;
+  }
+
+  .certificate {
+    --c-size: var(--print-size, 10pt);
+    width: 210mm;
+    max-width: none;
+    margin: 0;
+  }
+
+  .cert-page {
+    width: 210mm;
+    height: 296mm; /* 297mmちょうどだと白紙のページが出る環境があるため */
+    margin: 0 !important;
+    padding: 7mm;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+    break-inside: avoid;
+    break-after: page;
+  }
+
+  .cert-page:last-child {
+    break-after: auto;
+  }
+
+  .cert-frame {
+    display: flex;
+    flex-direction: column;
+    padding: 7mm 9mm 5mm;
+  }
+
+  .cert-section p,
+  .stones li {
+    line-height: 1.62;
+  }
+
+  .cert-title {
+    margin-top: 0.1em;
+  }
+
+  .cert-divider {
+    margin: 0.35em auto;
+  }
+
+  .cert-closing,
+  .cert-continue {
+    margin-top: auto;
+    padding-top: 0.6em;
+  }
+}
+
+/* 印刷サイズの自動調整用（画面外でA4と同じ寸法に組んで文字サイズを測る） */
+.print-measure {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  width: 210mm;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.print-measure .certificate {
+  --c-size: var(--print-size, 10pt);
+  width: 210mm;
+  max-width: none;
+  margin: 0;
+}
+
+.print-measure .cert-page {
+  width: 210mm;
+  height: 296mm;
+  margin: 0;
+  padding: 7mm;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.print-measure .cert-frame {
+  display: flex;
+  flex-direction: column;
+  padding: 7mm 9mm 5mm;
+}
+
+.print-measure .cert-section p,
+.print-measure .stones li {
+  line-height: 1.62;
+}
+
+.print-measure .cert-title {
+  margin-top: 0.1em;
+}
+
+.print-measure .cert-divider {
+  margin: 0.35em auto;
+}
+
+.print-measure .cert-closing,
+.print-measure .cert-continue {
+  margin-top: auto;
+  padding-top: 0.6em;
+}

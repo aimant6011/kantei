@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7efea">
+  <title>陰陽五行・イヤーカフ鑑定書作成ツール | salon de aimant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Kiwi+Maru:wght@400;500&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <p class="brand">salon de aimant</p>
+    <p class="brand-kana">サロン・ドゥ・エマン</p>
+    <h1 class="site-title">陰陽五行・イヤーカフ鑑定書作成ツール</h1>
+  </header>
+
+  <main class="layout">
+    <!-- 入力フォーム -->
+    <section class="panel form-panel" aria-labelledby="form-title">
+      <h2 class="panel-title" id="form-title">お客様情報の入力</h2>
+
+      <form id="kantei-form" novalidate>
+        <div class="field">
+          <label for="name">お客様のお名前</label>
+          <div class="name-input">
+            <input type="text" id="name" maxlength="30" placeholder="例：山田 花子" autocomplete="off">
+            <span class="name-suffix">様</span>
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>生年月日</legend>
+          <div class="date-selects">
+            <label class="select-wrap"><select id="birth-year" aria-label="生まれた年"></select><span>年</span></label>
+            <label class="select-wrap"><select id="birth-month" aria-label="生まれた月"></select><span>月</span></label>
+            <label class="select-wrap"><select id="birth-day" aria-label="生まれた日"></select><span>日</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>生まれた時刻 <span class="optional">（わかる場合）</span></legend>
+          <div class="time-selects">
+            <label class="select-wrap"><select id="birth-hour" aria-label="生まれた時"></select></label>
+            <label class="select-wrap"><select id="birth-minute" aria-label="生まれた分" disabled></select></label>
+          </div>
+          <p class="hint">わかると「時柱」も入れて、より詳しく鑑定します。</p>
+        </fieldset>
+
+        <div class="field">
+          <label for="birth-place">出生地 <span class="optional">（わかる場合）</span></label>
+          <select id="birth-place"></select>
+          <p class="hint">出生地の経度差と均時差で「真太陽時」に補正して、時柱を正確に出します。</p>
+        </div>
+
+        <fieldset class="field">
+          <legend>性別 <span class="optional">（任意）</span></legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="gender" value="" checked><span>指定しない</span></label>
+            <label class="chip"><input type="radio" name="gender" value="女性"><span>女性</span></label>
+            <label class="chip"><input type="radio" name="gender" value="男性"><span>男性</span></label>
+          </div>
+        </fieldset>
+
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+
+        <button type="submit" class="btn btn-primary" id="generate-btn">鑑定書を作成する</button>
+      </form>
+    </section>
+
+    <!-- 鑑定書プレビュー -->
+    <section class="panel preview-panel" aria-labelledby="preview-title">
+      <div class="preview-head">
+        <h2 class="panel-title" id="preview-title">鑑定書プレビュー</h2>
+        <div class="toolbar">
+          <button type="button" class="btn btn-outline" id="copy-btn" disabled>文章をコピー</button>
+          <button type="button" class="btn btn-gold" id="print-btn" disabled>鑑定書を印刷する</button>
+        </div>
+      </div>
+      <p class="toast" id="toast" role="status" aria-live="polite"></p>
+      <div class="calc-note" id="calc-note" hidden></div>
+
+      <div class="cert-scroller">
+        <article class="certificate" id="certificate">
+          <div class="cert-page">
+            <div class="cert-frame">
+              <div class="cert-placeholder">
+                <p class="cert-brand">salon de aimant</p>
+                <p>お客様情報を入力して<br>「鑑定書を作成する」を押してください。</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">© salon de aimant</footer>
+
+  <script src="calc.js"></script>
+  <script src="scene.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
