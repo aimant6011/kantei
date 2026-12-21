@@ -175,7 +175,8 @@ select {
 }
 
 input[type="text"]:focus,
-select:focus {
+select:focus,
+textarea:focus {
   border-color: var(--gold);
   box-shadow: 0 0 0 3px rgba(191, 155, 95, 0.18);
 }
@@ -205,6 +206,50 @@ select:focus {
 
 select:disabled {
   opacity: 0.5;
+}
+
+/* イヤーカフの天然石 */
+.stone-row {
+  margin-bottom: 10px;
+}
+.stone-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.stone-pick select {
+  flex: 1;
+}
+.stone-no {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  background: var(--blush);
+  color: #9a6a5f;
+}
+.stone-custom {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 0 36px;
+}
+.stone-custom[hidden] {
+  display: none;
+}
+textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  padding: 10px 14px;
+  border: 1px solid var(--blush-deep);
+  border-radius: 12px;
+  background: var(--ivory);
+  outline: none;
+  resize: vertical;
 }
 
 .hint {

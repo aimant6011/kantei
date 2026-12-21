@@ -149,6 +149,33 @@
     }
   ];
 
+  // イヤーカフに選べる天然石（五行ごと）。color はイヤーカフの文章で「〇〇系の」に使う
+  var STONES = [
+    { name: 'アベンチュリン', el: 0, color: 'グリーン', text: '穏やかさと前向きな成長を運ぶ「幸運の石」。新しい一歩をやさしく後押しします。' },
+    { name: 'ペリドット', el: 0, color: '黄緑', text: '太陽の石とも呼ばれる明るい黄緑の石。前向きな気持ちと、心の晴れやかさを運びます。' },
+    { name: 'マラカイト', el: 0, color: '深緑', text: '孔雀の羽のような縞模様の緑の石。心を守り、穏やかな落ち着きを添えるお守りに。' },
+    { name: '翡翠（ジェイド）', el: 0, color: 'グリーン', text: '東洋で古くから大切にされてきた緑の石。調和と健やかな成長を願うお守りです。' },
+    { name: 'ローズクォーツ', el: 1, color: 'ピンク', text: '愛と美の石。自分を慈しむ気持ちを育み、表情にやわらかな華やぎを添えます。' },
+    { name: 'ガーネット', el: 1, color: '深紅', text: '深い赤に実りの力を宿す石。情熱と、ひたむきな努力を支えてくれます。' },
+    { name: 'カーネリアン', el: 1, color: 'オレンジ', text: '夕陽のようなオレンジ色の石。前へ進む勇気と、明るい活力を届けます。' },
+    { name: 'インカローズ', el: 1, color: 'ローズピンク', text: 'バラ色の縞模様が美しい石。ときめく気持ちと、自分を愛する心を育みます。' },
+    { name: 'シトリン', el: 2, color: 'イエロー', text: '太陽のような黄金色が、心に安定と豊かさを運ぶ石。自信と明るさのお守りに。' },
+    { name: 'タイガーアイ', el: 2, color: '金茶', text: '虎の目のように光が走る黄金色の石。確かな判断力と、ぶれない芯を支えます。' },
+    { name: 'スモーキークォーツ', el: 2, color: 'ブラウン', text: '落ち着いた茶色の水晶。心をしっかりと大地につなぎ、安心感を与えます。' },
+    { name: 'パール', el: 3, color: 'ホワイト', text: '海に育まれた癒やしの宝石。内面の美しさを引き出し、気品を高めてくれます。' },
+    { name: '水晶（クリスタル）', el: 3, color: 'クリア', text: '透明な輝きで、心をすっきりと整える石。どんな願いにもそっと寄り添います。' },
+    { name: 'ムーンストーン', el: 3, color: 'ミルキーホワイト', text: '月の光のようなやさしい輝きの石。女性らしさと、穏やかな心を育むお守りに。' },
+    { name: 'ルチルクォーツ', el: 3, color: 'ゴールド', text: '水晶の中に金色の針が輝く石。豊かさと、チャンスをつかむ力を呼び込みます。' },
+    { name: 'ブルークォーツ', el: 4, color: 'ブルー', text: '穏やかな青が心を鎮め、深いリラックスへ導く石。言葉に優しさを添えます。' },
+    { name: 'アクアマリン', el: 4, color: '水色', text: '澄んだ海の色をした石。心をやわらかくほどき、穏やかな人間関係を育みます。' },
+    { name: 'ラピスラズリ', el: 4, color: '群青', text: '夜空のような深い青に金色が散る石。直感を磨き、幸運へ導くお守りとされます。' },
+    { name: 'アメジスト', el: 4, color: 'パープル', text: '気品ある紫の石。心を静かに整え、穏やかな落ち着きを添えます。' }
+  ];
+  function findStone(name) {
+    for (var i = 0; i < STONES.length; i++) if (STONES[i].name === name) return STONES[i];
+    return null;
+  }
+
   var GREETING = [
     'この度は、数あるショップの中から salon de aimant をお選びいただき、心より感謝申し上げます。',
     'フランス語で「磁石」や「愛おしい存在」を意味する店名のように、あなたが本来持つ美しさと幸運をそっと引き寄せられるよう、さとう式リンパケアの理論と陰陽五行の知恵を掛け合わせて、世界にひとつだけのイヤーカフをお仕立ていたしました。'
@@ -163,6 +190,40 @@
      鑑定書データの組み立て
      --------------------------------------------------------- */
   function gz(p) { return STEMS[p.stem] + BRANCHES[p.branch]; }
+
+  // 入力の天然石（最大3つ）を、鑑定書に載せる石の一覧にする
+  function resolveStones(list, kiyou, name) {
+    var out = [];
+    (list || [{ mode: 'auto' }, { mode: 'auto' }]).forEach(function (x, i) {
+      var st = null;
+      if (x.mode === 'auto' && i < 2) {
+        var e = kiyou[i];
+        var base = findStone(ELEMENT_INFO[e].stone.name);
+        st = { name: base.name, el: e, color: base.color, text: base.text };
+      } else if (x.mode === 'catalog') {
+        var c = findStone(x.name);
+        if (c) st = { name: c.name, el: c.el, color: c.color, text: c.text };
+      } else if (x.mode === 'custom' && x.name) {
+        st = { name: x.name, el: null, color: '', text: x.text || name + 'のためにお選びした、大切なお守りの石です。' };
+      }
+      if (st && !out.some(function (o) { return o.name === st.name; })) out.push(st);
+    });
+    if (!out.length) return resolveStones(null, kiyou, name);
+    return out;
+  }
+
+  function stonePhrase(stones) {
+    if (stones.length === 1) return (stones[0].color ? stones[0].color + '系の' : '') + stones[0].name;
+    var names = stones.map(function (st) { return st.name; });
+    return names.slice(0, -1).join('、') + 'と' + names[names.length - 1];
+  }
+
+  function stoneWish(stones, kiyou) {
+    var els = [];
+    stones.forEach(function (st) { if (st.el !== null && kiyou.indexOf(st.el) !== -1 && els.indexOf(st.el) === -1) els.push(st.el); });
+    if (!els.length) return '石のお守りの力をいつでも身近に感じていただけます。';
+    return '補いたい' + els.map(function (e) { return '「' + ELEMENTS[e] + '」'; }).join('と') + 'の気をいつでも感じていただけます。';
+  }
 
   function buildReport(input, now) {
     var k = C.calculate(input, now);
@@ -197,14 +258,20 @@
     }
     s2.push(t);
 
-    // 3. 天然石
-    var s3 = '「' + k1.name + '」と「' + k2.name + '」の気を補い、' + name + 'にそっと寄り添う天然石です。';
+    // 3. 天然石（入力で選んだ石。「自動」は喜用五行のおすすめ）
+    var stones = resolveStones(input.stones, k.kiyou, name);
+    var stoneEls = [];
+    stones.forEach(function (st) { if (st.el !== null && stoneEls.indexOf(st.el) === -1) stoneEls.push(st.el); });
+    var allKiyou = stones.every(function (st) { return st.el !== null && k.kiyou.indexOf(st.el) !== -1; });
+    var s3 = allKiyou
+      ? stoneEls.map(function (e) { return '「' + ELEMENTS[e] + '」'; }).join('と') + 'の気を補い、' + name + 'にそっと寄り添う天然石です。'
+      : name + 'のイヤーカフにあしらう天然石です。それぞれの石が持つ力が、毎日をやさしく支えてくれます。';
 
     // 4. セルフケア・イヤーカフ（さとう式リンパケア：翳風）
     var s4 = k1.care;
     var earcuff = 'さとう式リンパケアでは、力を入れずにやさしく触れることを大切にしています。' +
       'イヤーカフの玉を耳の後ろの翳風（えいふう）という美容効果の高いツボにフィットさせることで、お顔まわりや首まわりの筋肉の緊張がふわっとゆるみ、巡りをサポートするという考え方です。' +
-      k1.colors[0].name + '系の' + k1.stone.name + 'をあしらったイヤーカフを身につけると、補いたい「' + k1.name + '」の気をいつでも感じていただけます。';
+      stonePhrase(stones) + 'をあしらったイヤーカフを身につけると、' + stoneWish(stones, k.kiyou);
 
     return {
       name: name,
@@ -213,6 +280,7 @@
       title: title,
       season: season,
       kiyou: [k1, k2],
+      stones: stones,
       sections: { s1: s1, s2: s2, s3: s3, s4: s4, earcuff: earcuff },
       closing: name + 'の景色が、やさしい光と豊かな巡りに満たされますように。',
       date: now || new Date()
@@ -301,7 +369,9 @@
     var ch = chartHtml(r);
     var colors = [];
     r.kiyou.forEach(function (e) { e.colors.forEach(function (c) { colors.push('<li><i style="background:' + c.hex + '"></i>' + c.name + '</li>'); }); });
-    var stones = r.kiyou.map(function (e) { return '<li><b>' + e.stone.name + '</b>（' + e.name + '）　' + e.stone.text + '</li>'; }).join('');
+    var stones = r.stones.map(function (st) {
+      return '<li><b>' + esc(st.name) + '</b>' + (st.el !== null ? '（' + ELEMENTS[st.el] + '）' : '') + '　' + esc(st.text) + '</li>';
+    }).join('');
 
     var i = r.input;
     var birthLines = [i.year + '年' + i.month + '月' + i.day + '日' + (r.k.hasTime ? ' ' + formatTime(i.hour, i.minute) : '') + '生まれ'];
@@ -418,7 +488,7 @@
     L.push('');
     L.push('■3. あなたに寄り添うおすすめの天然石');
     L.push(s.s3);
-    r.kiyou.forEach(function (e) { L.push('◆' + e.stone.name + '（' + e.name + '）：' + e.stone.text); });
+    r.stones.forEach(function (st) { L.push('◆' + st.name + (st.el !== null ? '（' + ELEMENTS[st.el] + '）' : '') + '：' + st.text); });
     L.push('');
     L.push('■4. 巡りを整えるセルフケアとイヤーカフ活用のワンポイント');
     L.push(s.s4);
@@ -497,6 +567,22 @@
     for (var h = 0; h < 24; h++) hSel.appendChild(option(h, (h < 12 ? '午前' : '午後') + (h % 12) + '時'));
     for (var mi = 0; mi < 60; mi++) minSel.appendChild(option(mi, (mi < 10 ? '0' : '') + mi + '分'));
 
+    [1, 2, 3].forEach(function (n) {
+      var sel = document.getElementById('stone-' + n);
+      if (n < 3) sel.appendChild(option('auto', '自動（喜用五行のおすすめ）', true));
+      sel.appendChild(option('none', 'なし', n === 3));
+      ELEMENTS.forEach(function (el, e) {
+        var og = document.createElement('optgroup');
+        og.label = el + 'の石';
+        STONES.forEach(function (st) { if (st.el === e) og.appendChild(option('c:' + st.name, st.name)); });
+        sel.appendChild(og);
+      });
+      sel.appendChild(option('custom', 'その他（自由に入力）'));
+      sel.addEventListener('change', function () {
+        document.getElementById('stone-' + n + '-custom').hidden = sel.value !== 'custom';
+      });
+    });
+
     placeSel.appendChild(option('', 'わからない・海外'));
     C.PLACES.forEach(function (g) {
       var og = document.createElement('optgroup');
@@ -538,7 +624,15 @@
       hour: hour,
       minute: hour === null ? null : parseInt(minSel.value, 10) || 0,
       place: placeSel.value,
-      gender: g ? g.value : ''
+      gender: g ? g.value : '',
+      stones: [1, 2, 3].map(function (n) {
+        var v = document.getElementById('stone-' + n).value;
+        if (v === 'custom') {
+          return { mode: 'custom', name: document.getElementById('stone-' + n + '-name').value.trim(), text: document.getElementById('stone-' + n + '-text').value.trim() };
+        }
+        if (v.indexOf('c:') === 0) return { mode: 'catalog', name: v.slice(2) };
+        return { mode: v };
+      })
     };
   }
 
@@ -546,6 +640,13 @@
     var input = readInput();
     if (!input.name) { showError('お客様のお名前を入力してください。'); nameInput.focus(); return; }
     if (!input.year || !input.month || !input.day) { showError('生年月日を選択してください。'); return; }
+    for (var n = 0; n < 3; n++) {
+      if (input.stones[n].mode === 'custom' && !input.stones[n].name) {
+        showError('天然石 ' + (n + 1) + ' の名前を入力してください。');
+        document.getElementById('stone-' + (n + 1) + '-name').focus();
+        return;
+      }
+    }
     showError('');
 
     current = buildReport(input);

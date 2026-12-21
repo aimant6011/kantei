@@ -64,6 +64,32 @@
           </div>
         </fieldset>
 
+        <fieldset class="field">
+          <legend>イヤーカフの天然石 <span class="optional">（最大3つ）</span></legend>
+          <div class="stone-row">
+            <label class="stone-pick"><span class="stone-no">1</span><select id="stone-1" aria-label="天然石 1"></select></label>
+            <div class="stone-custom" id="stone-1-custom" hidden>
+              <input type="text" id="stone-1-name" maxlength="30" placeholder="石の名前（例：ラブラドライト）" aria-label="天然石 1 の名前" autocomplete="off">
+              <textarea id="stone-1-text" rows="2" maxlength="120" placeholder="石の説明（空欄なら「大切なお守りの石です」と入ります）" aria-label="天然石 1 の説明"></textarea>
+            </div>
+          </div>
+          <div class="stone-row">
+            <label class="stone-pick"><span class="stone-no">2</span><select id="stone-2" aria-label="天然石 2"></select></label>
+            <div class="stone-custom" id="stone-2-custom" hidden>
+              <input type="text" id="stone-2-name" maxlength="30" placeholder="石の名前（例：ラブラドライト）" aria-label="天然石 2 の名前" autocomplete="off">
+              <textarea id="stone-2-text" rows="2" maxlength="120" placeholder="石の説明（空欄なら「大切なお守りの石です」と入ります）" aria-label="天然石 2 の説明"></textarea>
+            </div>
+          </div>
+          <div class="stone-row">
+            <label class="stone-pick"><span class="stone-no">3</span><select id="stone-3" aria-label="天然石 3"></select></label>
+            <div class="stone-custom" id="stone-3-custom" hidden>
+              <input type="text" id="stone-3-name" maxlength="30" placeholder="石の名前（例：ラブラドライト）" aria-label="天然石 3 の名前" autocomplete="off">
+              <textarea id="stone-3-text" rows="2" maxlength="120" placeholder="石の説明（空欄なら「大切なお守りの石です」と入ります）" aria-label="天然石 3 の説明"></textarea>
+            </div>
+          </div>
+          <p class="hint">実際にイヤーカフにお使いの石を選ぶと、鑑定書の「3. 天然石」と「4. イヤーカフのワンポイント」に入ります。「自動」は喜用五行からおすすめの石を選びます。一覧にない石は「その他」で入力できます。</p>
+        </fieldset>
+
         <p class="form-error" id="form-error" role="alert" hidden></p>
 
         <button type="submit" class="btn btn-primary" id="generate-btn">鑑定書を作成する</button>
