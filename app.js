@@ -198,20 +198,33 @@
   function gz(p) { return STEMS[p.stem] + BRANCHES[p.branch]; }
 
   // 入力の天然石（最大3つ）を、鑑定書に載せる石の一覧にする
-  // seed を渡すと（詳しい鑑定書）、「自動」は同じ五行の石すべての中から
-  // 生年月日で1つ選ぶ（同じ人なら何度作っても同じ石）。渡さないときは代表の石。
-  function resolveStones(list, kiyou, name, seed) {
+  // 詳しい鑑定書の「自動」の石：生まれた季節（月支）で選ぶ  [季節][五行]
+  // 春＝芽吹きを育てる明るくみずみずしい色、夏＝暑さを鎮める涼やかな色、
+  // 秋＝実りの深みのある色、冬＝冷えをあたためるぬくもりのある色
+  var SEASON_STONE = [
+    ['アベンチュリン', 'インカローズ', 'シトリン', '水晶（クリスタル）', 'ブルークォーツ'],
+    ['翡翠（ジェイド）', 'ローズクォーツ', 'スモーキークォーツ', 'ムーンストーン', 'アクアマリン'],
+    ['エメラルド', 'ガーネット', 'タイガーアイ', 'パール', 'ラピスラズリ'],
+    ['ペリドット', 'カーネリアン', 'シトリン', 'ルチルクォーツ', 'アメジスト']
+  ];
+  var SEASON_STONE_WHY = [
+    '芽吹きの季節をのびやかに育てる、明るくみずみずしい色の石',
+    '夏の熱気をしっとりと鎮める、涼やかでやさしい色の石',
+    '実りの季節にふさわしい、深みのある色の石',
+    '冷えた季節をあたためる、ぬくもりのある色の石'
+  ];
+
+  // season（0春〜3冬）を渡すと（詳しい鑑定書）、「自動」は季節に合う石を選ぶ。
+  // 渡さないとき（イヤーカフ鑑定書）は各五行の代表の石。
+  function resolveStones(list, kiyou, name, season) {
     var out = [];
     (list || [{ mode: 'auto' }, { mode: 'auto' }]).forEach(function (x, i) {
       var st = null;
       if (x.mode === 'auto' && i < 2) {
         var e = kiyou[i];
         var base = findStone(ELEMENT_INFO[e].stone.name);
-        if (seed != null) {
-          var same = STONES.filter(function (c) { return c.el === e; });
-          base = same[(seed + i * 7) % same.length];
-        }
-        st = { name: base.name, el: e, color: base.color, text: base.text };
+        if (season != null) base = findStone(SEASON_STONE[season][e]);
+        st = { name: base.name, el: e, color: base.color, text: base.text, auto: true };
       } else if (x.mode === 'catalog') {
         var c = findStone(x.name);
         if (c) st = { name: c.name, el: c.el, color: c.color, text: c.text };
@@ -220,7 +233,7 @@
       }
       if (st && !out.some(function (o) { return o.name === st.name; })) out.push(st);
     });
-    if (!out.length) return resolveStones(null, kiyou, name, seed);
+    if (!out.length) return resolveStones(null, kiyou, name, season);
     return out;
   }
 
@@ -690,9 +703,12 @@
     var title = landscapeTitle(layout, p.hour ? p.hour.branch : null);
     var stars = countStars(k);
     var s = r.sections;
-    // 開運アドバイスの石：「自動」は喜用五行の石すべてから生年月日で選ぶ
-    var seed = Math.abs(input.year * 372 + input.month * 31 + input.day * 13 + (input.hour == null ? 0 : input.hour));
-    r.stones = resolveStones(input.stones, k.kiyou, input.name + ' 様', seed);
+    // 開運アドバイスの石：「自動」は喜用五行の中から、生まれた季節に合う石を選ぶ
+    var season = MONTH_SEASON[p.month.branch];
+    r.stones = resolveStones(input.stones, k.kiyou, r.name, season);
+    var stoneNote = r.stones.some(function (x) { return x.auto; })
+      ? MONTH_WORD[p.month.branch] + '生まれの' + r.name + 'には、喜用五行の中から、' + SEASON_STONE_WHY[season] + 'を選びました。'
+      : '';
 
     // 1. 気質：景色の名前から始める
     var s1 = s.s1.slice();
@@ -728,7 +744,7 @@
     r.landscapeTitle = title;
     r.layout = layout;
     r.steps = landscapeSteps(k, layout);
-    r.detail = { s1: s1, love: love, work: work, care: care, daiun: daiun, years: years };
+    r.detail = { s1: s1, love: love, work: work, care: care, daiun: daiun, years: years, stoneNote: stoneNote };
     return r;
   }
 
@@ -804,6 +820,7 @@
         '<section class="cert-section"><h3><span class="num">4</span>エネルギーバランスと<wbr>開運アドバイス</h3>' +
           paras(r.sections.s2) +
           '<ul class="color-chips" aria-label="開運カラー">' + colors.join('') + '</ul>' +
+          (d.stoneNote ? '<p class="stone-note">' + esc(d.stoneNote) + '</p>' : '') +
           '<ul class="stones">' + stones + '</ul>' +
           paras(d.care, 'earcuff') +
         '</section>' +
@@ -862,6 +879,7 @@
     var colors = [];
     r.kiyou.forEach(function (e) { e.colors.forEach(function (c) { colors.push(c.name); }); });
     L.push('開運カラー：' + colors.join('・'));
+    if (d.stoneNote) L.push(d.stoneNote);
     r.stones.forEach(function (x) { L.push('◆' + x.name + (x.el !== null ? '（' + ELEMENTS[x.el] + '）' : '') + '：' + x.text); });
     d.care.forEach(function (x) { L.push(x); });
     L.push('');
