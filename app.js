@@ -198,13 +198,19 @@
   function gz(p) { return STEMS[p.stem] + BRANCHES[p.branch]; }
 
   // 入力の天然石（最大3つ）を、鑑定書に載せる石の一覧にする
-  function resolveStones(list, kiyou, name) {
+  // seed を渡すと（詳しい鑑定書）、「自動」は同じ五行の石すべての中から
+  // 生年月日で1つ選ぶ（同じ人なら何度作っても同じ石）。渡さないときは代表の石。
+  function resolveStones(list, kiyou, name, seed) {
     var out = [];
     (list || [{ mode: 'auto' }, { mode: 'auto' }]).forEach(function (x, i) {
       var st = null;
       if (x.mode === 'auto' && i < 2) {
         var e = kiyou[i];
         var base = findStone(ELEMENT_INFO[e].stone.name);
+        if (seed != null) {
+          var same = STONES.filter(function (c) { return c.el === e; });
+          base = same[(seed + i * 7) % same.length];
+        }
         st = { name: base.name, el: e, color: base.color, text: base.text };
       } else if (x.mode === 'catalog') {
         var c = findStone(x.name);
@@ -214,7 +220,7 @@
       }
       if (st && !out.some(function (o) { return o.name === st.name; })) out.push(st);
     });
-    if (!out.length) return resolveStones(null, kiyou, name);
+    if (!out.length) return resolveStones(null, kiyou, name, seed);
     return out;
   }
 
@@ -684,6 +690,9 @@
     var title = landscapeTitle(layout, p.hour ? p.hour.branch : null);
     var stars = countStars(k);
     var s = r.sections;
+    // 開運アドバイスの石：「自動」は喜用五行の石すべてから生年月日で選ぶ
+    var seed = Math.abs(input.year * 372 + input.month * 31 + input.day * 13 + (input.hour == null ? 0 : input.hour));
+    r.stones = resolveStones(input.stones, k.kiyou, input.name + ' 様', seed);
 
     // 1. 気質：景色の名前から始める
     var s1 = s.s1.slice();
