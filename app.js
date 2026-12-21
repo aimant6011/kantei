@@ -508,6 +508,365 @@
     return L.join('\n');
   }
 
+  /* 命式の景色（愛新覚羅ゆうはん先生の3ステップ：季節 → 五行バランス → 象意） */
+  var STEM_IMG = ['大木', '草花', '太陽', '灯火', '山', '田畑', '岩', '宝石', '大河', '雨'];
+  var BRANCH_IMG = ['冷たい水', '凍てつく湿った土', '芽吹く若木', '若葉の草花', '湿った春の土', 'あたたかな火',
+    '真夏の強い火', '乾いた夏の土', 'ひんやりした鉱石', '冷たく澄んだ金', '乾いた秋の土', '冷たい水'];
+  var MONTH_SCENE = [
+    '一年でもっとも寒さの厳しい真冬。', '大地が凍てつき、春を待つ晩冬。', '寒さの残る中、草木が芽吹きはじめる早春。',
+    '若葉が伸び、花がほころぶ春のさかり。', '春の終わり、雨に湿った土が次の季節を準備する頃。', '日差しが強まり、緑が濃くなる初夏。',
+    '太陽がもっとも高く、暑さの盛りの真夏。', '暑さが残り、大地が乾きやすい晩夏。', '残暑の中に秋の気配が混じる初秋。',
+    '空気が澄み、実りが熟す秋のさかり。', '木々が色づき、乾いた風が吹く晩秋。', '冷たい雨が降り、冬の入り口に立つ初冬。'
+  ];
+  var MANY_TEXT = ['木々が生い茂ります', '明るい日差しがたっぷり注ぎます', '山や大地がどっしりと広がります', '岩や鉱石があちこちにのぞきます', '川や水辺がうるおいをもたらします'];
+  var ZERO_NOUN = ['木々', '日差し', '土の地面', '岩', '水辺'];
+
+  function landscapeTitle(L, hourBranch) {
+    var s = L.season;
+    var c = L.count;
+    var ds = L.dayStem;
+    var T = hourBranch === null ? '日' : HOUR_WORD[hourBranch];
+    var climate;
+    if (s === 3) climate = L.sun !== 'none' && !L.snow ? '冬晴れの' + T : (L.snow ? '雪の舞う' + T : '凍てつく冬の' + T);
+    else if (s === 1) climate = c[4] === 0 ? '日差し照りつける夏の' + T : '緑あふれる夏の' + T;
+    else if (s === 2) climate = c[3] >= 2 ? '澄みわたる秋の' + T : '実りの秋の' + T;
+    else climate = c[4] >= 2 ? '春雨にうるおう' + T : '芽吹きの春の' + T;
+    if (L.rain && ds !== 9 && s !== 3) climate = '小雨の' + T;
+
+    var base = { field: '田畑', rocky: '岩場', dry: '乾いた大地', waterside: '水辺', meadow: L.forest ? '森' : '野原' }[L.ground];
+    if (L.water === 'sea' && L.ground !== 'waterside') base = '海辺';
+    if (ds === 5 && base === '田畑') base = '里';
+    if (ds === 6 && base === '岩場') base = '大地';
+    if (ds === 8) base = L.ground === 'field' ? '田畑' : (L.forest ? '森' : '大地');
+    if (ds === 0 && base === '森') base = '森';
+
+    var waterMod = '';
+    if (ds !== 8 && L.ground !== 'waterside' && base !== '海辺') {
+      waterMod = { river: ['川に潤い', '川に潤う'], pond: ['池をたたえ', '池のある'], sea: ['海に面し', '海に面した'], none: ['', ''] }[L.water];
+    }
+    var mount = L.mountain === 'big' && ds !== 4;
+    var place;
+    if (waterMod && waterMod[0] && mount) place = waterMod[0] + '山に抱かれた' + base;
+    else if (waterMod && waterMod[1]) place = waterMod[1] + base;
+    else if (mount) place = '山に抱かれた' + base;
+    else place = base;
+
+    var subject = [
+      L.forest ? place + 'でひときわ高くそびえる大木' : place + 'にまっすぐ立つ大木',
+      place + 'に咲く草花',
+      place + 'を照らす太陽',
+      place + 'をあたためる灯火',
+      place + 'を見守る雄大な山',
+      place + 'に広がる田畑',
+      place + 'にどっしりと構える岩',
+      place + 'できらめく宝石',
+      L.water === 'sea' ? place + 'の先に広がる大海原' : place + 'を流れる大河',
+      place + 'に降りそそぐ恵みの雨'
+    ][ds];
+    return climate + '、' + subject;
+  }
+
+  function landscapeSteps(k, L) {
+    var p = k.pillars;
+    var c = k.count;
+    var step1 = '月支は「' + BRANCHES[p.month.branch] + '」。' + MONTH_SCENE[p.month.branch];
+
+    var t = ELEMENTS.map(function (e, i) { return e + c[i]; }).join('・') + '。';
+    var many = [0, 1, 2, 3, 4].filter(function (i) { return c[i] >= 3; });
+    many.forEach(function (i) { t += ELEMENTS[i] + 'が多く、' + MANY_TEXT[i] + '。'; });
+    var zero = [0, 1, 2, 3, 4].filter(function (i) { return c[i] === 0; });
+    if (zero.length) {
+      t += (many.length ? '一方、' : '') + zero.map(function (i) { return ELEMENTS[i]; }).join('・') + 'がないため、' +
+        zero.map(function (i) { return ZERO_NOUN[i]; }).join('や') + 'の見当たらない景色です。';
+    }
+    if (L.season === 3) t += c[1] >= 2 ? '寒い季節ですが、火が冬の日差しとなって景色をあたためています。' : (c[1] === 1 ? '寒い季節に火はわずかで、雪の中にかすかな日差しがさします。' : '寒い季節に火がなく、雪の舞う冷えた景色です。');
+    else if (L.season === 1) t += c[4] === 0 ? '暑い季節に水がなく、からりと乾いた景色です。' : '暑い季節ですが水があり、景色にうるおいがあります。';
+    else if (c[4] >= 2 && c[2] >= 2) t += '水が土を潤し、実り豊かな大地になっています。';
+
+    var cols = [['年', 'year'], ['月', 'month'], ['日', 'day'], ['時', 'hour']];
+    var chips = cols.filter(function (x) { return p[x[1]]; }).map(function (x) {
+      var q = p[x[1]];
+      return { pillar: x[0], stem: STEMS[q.stem], stemImg: STEM_IMG[q.stem], branch: BRANCHES[q.branch], branchImg: BRANCH_IMG[q.branch] };
+    });
+    return { season: step1, balance: t, chips: chips };
+  }
+
+
+  /* =========================================================
+     詳しい鑑定書（イヤーカフに限定しない総合鑑定・A5冊子4ページ）
+     計算：住まいの気学（sumai-kigaku.com）の方法
+     命式の景色：愛新覚羅ゆうはん先生の3ステップ（季節 → 五行 → 象意）
+     ========================================================= */
+  var DETAIL_GREETING = [
+    'この度は、数あるショップの中から salon de aimant をお選びいただき、心より感謝申し上げます。',
+    'フランス語で「磁石」や「愛おしい存在」を意味する店名のように、あなたが本来持つ美しさと幸運をそっと引き寄せられるよう、四柱推命と陰陽五行の知恵で、あなたの命式をひもときました。この一冊が、毎日をあなたらしく輝かせるお守りとなりますように。'
+  ];
+
+  // 日支（パートナーの場所）にある星で見る、恋愛・結婚の傾向
+  var LOVE_TEXT = [
+    '対等で、友だちのような関係が心地よいタイプ。互いの時間と考えを尊重し合える相手と、長く穏やかな絆を育てます。',
+    '情が深く、好きな人にはとことん尽くすタイプ。勢いで決めず、価値観やお金の感覚が合うかを確かめると安心です。',
+    'おおらかで、一緒にいて楽しい人。食事や趣味を分かち合える相手と、笑顔の多いあたたかな家庭を築けます。',
+    '感受性が豊かで、気持ちの通い合いを何より大切にするタイプ。言葉が鋭くなりそうなときは、ひと呼吸おいて伝えると関係が深まります。',
+    '社交的で、出会いのチャンスに恵まれやすいタイプ。楽しさだけでなく、誠実さを見せてくれる相手が長続きの鍵です。',
+    '誠実で家庭的。一度結んだご縁を大切に守り育てるタイプです。安定した暮らしを一緒に築ける相手と幸せになれます。',
+    '頼りがいのある相手や、刺激をくれる相手に惹かれやすいタイプ。ぶつかり合っても、正直に話し合うことで絆が強まります。',
+    'きちんとした関係を好み、信頼できる相手と誠実なおつきあいを重ねるタイプ。けじめを大切にするほど、穏やかな幸せが続きます。',
+    '自由な関係や、ほどよい距離感を好むタイプ。ひとりの時間を尊重してくれる相手と、心地よいパートナーシップを築けます。',
+    '相手を深く理解しようとする、思いやりのあるタイプ。知的な会話や学び合いのできる相手と、心が満たされる関係になります。'
+  ];
+
+  // 日干の強さで見る、人との関わり方
+  var RELATION_TEXT = [
+    '人間関係では、まわりの人に支えられて力を発揮するタイプ。頼ることは弱さではありません。感謝を言葉にするほど、ご縁が広がります。',
+    '人間関係では、聞き上手で場をやわらげる存在。無理に合わせすぎず、心地よい距離を保てる相手を大切にしましょう。',
+    '人間関係では、周りと調和しながら自分の意見も伝えられる人。頼り頼られる、バランスのよいつながりを築けます。',
+    '人間関係では、頼られる側になりやすいリーダータイプ。ときには人に任せることで、関係がよりなめらかになります。'
+  ];
+
+  // いちばん力を持つ星で見る、仕事の向き方と適職
+  var WORK_TEXT = [
+    { text: '自分のペースで専門性を磨ける仕事で力を発揮します。', jobs: '独立・自営、専門職、技術職' },
+    { text: '仲間と目標に向かって動く仕事で力を発揮します。', jobs: '営業、チームのまとめ役、イベント・企画' },
+    { text: '人を喜ばせ、楽しさを届ける仕事が向いています。', jobs: '飲食、美容、サービス業、趣味を生かした仕事' },
+    { text: '感性と表現力を生かせる仕事で輝きます。', jobs: 'デザイン・美容・アート、文章や講師、技術を極める仕事' },
+    { text: '人と人とをつなぎ、物事を動かす仕事が向いています。', jobs: '営業、販売、商売、広報' },
+    { text: 'こつこつ積み上げ、信頼で評価される仕事が向いています。', jobs: '事務・経理、販売、店舗運営、堅実な組織での仕事' },
+    { text: 'スピード感のある現場や、決断を任される仕事で力を発揮します。', jobs: '現場の責任者、営業、体を動かす仕事、起業' },
+    { text: '組織の中で信頼を積み、責任ある立場を担う仕事が向いています。', jobs: '管理職、公的な仕事、秘書、教育' },
+    { text: 'ひらめきや独自の視点を生かせる仕事が向いています。', jobs: '企画・研究、占い・ヒーリング、IT、自由業' },
+    { text: '学びや知識を生かし、人を導く仕事が向いています。', jobs: '教育・講師、カウンセラー、福祉、研究' }
+  ];
+
+  // 命式の星の数（天干＋地支の本気。日干は除く）
+  function countStars(k) {
+    var n = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    ['year', 'month', 'day', 'hour'].forEach(function (c) {
+      var d = k.detail[c];
+      if (!d) return;
+      if (c !== 'day') n[d.stemStar]++;
+      n[d.branchStar]++;
+    });
+    return n;
+  }
+
+  function moneyText(k, stars) {
+    var zai = stars[4] + stars[5];
+    if (zai === 0) return '金運：お金そのものより、やりがいや心の豊かさを大切にするタイプ。好きなことや得意なことを磨くほど、あとから豊かさがついてきます。';
+    if (k.level <= 1 && zai >= 2) return '金運：お金のめぐりは活発ですが、出入りも大きくなりやすい生まれ。貯める仕組みを先に作り、大きな決断は信頼できる人に相談すると安心です。';
+    var t = '金運：お金とのご縁がある生まれです。';
+    if (stars[5] && !stars[4]) return t + 'こつこつ貯めて、堅実に増やしていくのが得意です。';
+    if (stars[4] && !stars[5]) return t + '人とのご縁やチャンスからお金が巡ってくるタイプ。動いた分だけ豊かさが広がります。';
+    return t + '堅実さと行動力の両方で、お金を育てていけます。';
+  }
+
+  function partnerText(input, stars) {
+    var idx = input.gender === '女性' ? [6, 7] : (input.gender === '男性' ? [4, 5] : null);
+    if (!idx) return '';
+    var n = stars[idx[0]] + stars[idx[1]];
+    if (n === 0) return 'パートナーを表す星は命式の表には出ていませんが、自然体のご縁を大切にするほど、良い出会いにつながります。';
+    if (n === 1) return 'パートナーを表す「' + STARS[stars[idx[0]] ? idx[0] : idx[1]] + '」の星が命式にあり、ご縁を形にしやすい生まれです。';
+    return 'パートナーを表す星が複数あり、出会いに恵まれる生まれです。そのぶん、ご自身の気持ちを大切に選ぶことが幸せへの近道です。';
+  }
+
+  function buildDetailed(input, now) {
+    var r = buildReport(input, now);
+    var k = r.k;
+    var p = k.pillars;
+    var layout = window.AimantSceneBook.compose({
+      dayStem: k.dayStem,
+      stems: [p.year.stem, p.month.stem, p.day.stem].concat(p.hour ? [p.hour.stem] : []),
+      branches: [p.year.branch, p.month.branch, p.day.branch].concat(p.hour ? [p.hour.branch] : []),
+      monthBranch: p.month.branch,
+      hourBranch: p.hour ? p.hour.branch : null,
+      count: k.count
+    });
+    var title = landscapeTitle(layout, p.hour ? p.hour.branch : null);
+    var stars = countStars(k);
+    var s = r.sections;
+
+    // 1. 気質：景色の名前から始める
+    var s1 = s.s1.slice();
+    s1[0] = s1[0].replace(r.name + 'を自然にたとえると、「' + r.title + '」。日干の', r.name + 'の命式から思い描いた景色は、「' + title + '」。その主役である日干の');
+
+    // 2. 恋愛・結婚・人間関係
+    var love = ['日支（パートナーの場所）の星は「' + STARS[k.detail.day.branchStar] + '」。' + LOVE_TEXT[k.detail.day.branchStar] + partnerText(input, stars),
+      RELATION_TEXT[k.level]];
+
+    // 3. 仕事・適職・金運
+    var w = WORK_TEXT[k.mainStar];
+    var work = ['いちばん力を持つ「' + STARS[k.mainStar] + '」の星から見ると、' + w.text + '向いている分野の例：' + w.jobs + '。',
+      moneyText(k, stars)];
+
+    // 4. 開運アドバイス
+    var care = [r.kiyou[0].care];
+    if (r.kiyou[1].care !== r.kiyou[0].care) care.push(r.kiyou[1].care);
+
+    // 5. これからの運気
+    var daiun = null;
+    if (k.daiun && k.daiun.current >= 0) {
+      var cur = k.daiun.list[k.daiun.current];
+      daiun = fmtAge(cur.from) + '歳〜' + fmtAge(cur.to) + '歳ごろは「' + gz(cur) + '」の大運（10年の流れ）。テーマの星は「' + STARS[cur.star] + '」、勢いを表す十二運は「' +
+        TWELVE[cur.stage] + '」です。' + STAR_INFO[cur.star].luck;
+    } else if (!k.daiun) {
+      daiun = '性別を入力すると、10年ごとの運気（大運）も鑑定します。';
+    }
+    var years = k.ryuunen.map(function (y) {
+      return { label: y.year + '年（' + gz(y) + '・' + STARS[y.star] + '）', text: STAR_INFO[y.star].year };
+    });
+
+    r.kind = 'detail';
+    r.landscapeTitle = title;
+    r.layout = layout;
+    r.steps = landscapeSteps(k, layout);
+    r.detail = { s1: s1, love: love, work: work, care: care, daiun: daiun, years: years };
+    return r;
+  }
+
+  function fmtAge(a) { return (Math.round(a * 10) / 10).toFixed(1).replace(/\.0$/, ''); }
+
+  function paras(list, cls) {
+    return list.map(function (x) { return '<p' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(x) + '</p>'; }).join('');
+  }
+
+  function renderDetailed(r) {
+    var i = r.input;
+    var d = r.detail;
+    var ch = chartHtml(r);
+    var st = r.steps;
+    var colors = [];
+    r.kiyou.forEach(function (e) { e.colors.forEach(function (c) { colors.push('<li><i style="background:' + c.hex + '"></i>' + c.name + '</li>'); }); });
+    var stones = r.stones.map(function (x) {
+      return '<li><b>' + esc(x.name) + '</b>' + (x.el !== null ? '（' + ELEMENTS[x.el] + '）' : '') + '　' + esc(x.text) + '</li>';
+    }).join('');
+    var birth = [i.year + '年' + i.month + '月' + i.day + '日' + (r.k.hasTime ? ' ' + formatTime(i.hour, i.minute) : '') + '生まれ'];
+    var sub = [];
+    if (i.place) sub.push(i.place + '出身');
+    if (i.gender) sub.push(i.gender);
+    if (sub.length) birth.push(sub.join('　'));
+    var seed = i.year * 10000 + i.month * 100 + i.day + (r.k.pillars.hour ? r.k.pillars.hour.branch * 7 : 0);
+    var chips = st.chips.map(function (c) {
+      return '<li><span class="pl">' + c.pillar + '</span><b>' + c.stem + '</b>' + esc(c.stemImg) + '<i>／</i><b>' + c.branch + '</b>' + esc(c.branchImg) + '</li>';
+    }).join('');
+
+    var cover = '' +
+      '<div class="cert-page pg-1 cover detail-cover"><div class="cert-frame">' +
+        '<header class="cert-header">' +
+          '<p class="cert-brand">salon de aimant</p>' +
+          '<h2 class="cert-title">四柱推命・<wbr>陰陽五行 鑑定書</h2>' +
+          '<p class="cert-sub">FOUR PILLARS &amp; FIVE ELEMENTS READING</p>' +
+        '</header>' +
+        '<figure class="cert-scene book-scene">' +
+          '<div class="scene-frame"><div class="scene-art">' + window.AimantSceneBook.draw({ layout: r.layout, seed: seed, label: esc(r.landscapeTitle) }) + '</div></div>' +
+          '<figcaption><span>思い描いた景色は……</span><b>' + esc(r.landscapeTitle) + '</b></figcaption>' +
+        '</figure>' +
+        '<div class="cover-who">' +
+          '<p class="cert-name">' + esc(i.name) + '<small>様</small></p>' +
+          birth.map(function (x) { return '<p class="cert-meta">' + esc(x) + '</p>'; }).join('') +
+          '<p class="cert-meta">鑑定日　' + formatDate(r.date) + '</p>' +
+        '</div>' +
+      '</div></div>';
+
+    var page2 = '' +
+      '<div class="cert-page pg-2"><div class="cert-frame">' +
+        '<section class="cert-greeting"><h3>ごあいさつ</h3>' + paras(DETAIL_GREETING) + '</section>' +
+        '<section class="cert-section"><h3>あなたの命式</h3>' +
+          '<div class="cert-data"><div class="cert-chart">' + ch.table + '</div><div class="cert-side">' + ch.bars + ch.summary + '</div></div>' +
+        '</section>' +
+        '<section class="cert-section scene-reading">' +
+          '<h3>命式の景色を読む</h3>' +
+          '<dl>' +
+            '<div><dt>① 季節</dt><dd>' + esc(st.season) + '</dd></div>' +
+            '<div><dt>② 五行</dt><dd>' + esc(st.balance) + '</dd></div>' +
+            '<div><dt>③ 象意</dt><dd><ul class="chips">' + chips + '</ul></dd></div>' +
+          '</dl>' +
+        '</section>' +
+      '</div></div>';
+
+    var page3 = '' +
+      '<div class="cert-page pg-3"><div class="cert-frame">' +
+        '<section class="cert-section"><h3><span class="num">1</span>生まれ持った気質 ―<wbr> あなたの中の自然</h3>' + paras(d.s1) + '</section>' +
+        '<section class="cert-section"><h3><span class="num">2</span>恋愛・結婚・<wbr>人間関係</h3>' + paras(d.love) + '</section>' +
+        '<section class="cert-section"><h3><span class="num">3</span>仕事・適職・<wbr>金運</h3>' + paras(d.work) + '</section>' +
+      '</div></div>';
+
+    var page4 = '' +
+      '<div class="cert-page pg-4"><div class="cert-frame">' +
+        '<section class="cert-section"><h3><span class="num">4</span>エネルギーバランスと<wbr>開運アドバイス</h3>' +
+          paras(r.sections.s2) +
+          '<ul class="color-chips" aria-label="開運カラー">' + colors.join('') + '</ul>' +
+          '<ul class="stones">' + stones + '</ul>' +
+          paras(d.care, 'earcuff') +
+        '</section>' +
+        '<section class="cert-section"><h3><span class="num">5</span>これからの運気</h3>' +
+          (d.daiun ? '<p>' + esc(d.daiun) + '</p>' : '') +
+          '<ul class="years">' + d.years.map(function (y) { return '<li><b>' + y.label + '</b>　' + y.text + '</li>'; }).join('') + '</ul>' +
+        '</section>' +
+        '<p class="cert-closing">' + esc(r.closing) + '</p>' +
+        '<footer class="cert-footer">' +
+          '<p class="cert-brand">salon de aimant</p>' +
+          '<p class="kana">サロン・ドゥ・エマン</p>' +
+          '<p class="cert-note">※本鑑定書は四柱推命・陰陽五行の考え方にもとづくもので、運命を決めつけたり、医療的な効果を保証したりするものではありません。</p>' +
+        '</footer>' +
+      '</div></div>';
+
+    return '<div class="sheet">' + page4 + cover + '</div><div class="sheet">' + page2 + page3 + '</div>';
+  }
+
+  function buildPlainTextDetailed(r) {
+    var k = r.k;
+    var d = r.detail;
+    var cols = ['hour', 'day', 'month', 'year'];
+    var label = { hour: '時柱', day: '日柱', month: '月柱', year: '年柱' };
+    var L = [];
+    L.push('✦ salon de aimant ✦');
+    L.push('四柱推命・陰陽五行 鑑定書');
+    L.push('');
+    L.push(r.name);
+    L.push(birthText(r));
+    L.push('鑑定日：' + formatDate(r.date));
+    L.push('');
+    L.push('【ごあいさつ】');
+    DETAIL_GREETING.forEach(function (x) { L.push(x); });
+    L.push('');
+    L.push('【命式】' + cols.map(function (c) { var x = k.detail[c]; return label[c] + ' ' + (x ? STEMS[x.stem] + BRANCHES[x.branch] : '―'); }).join('／'));
+    L.push('【五行の数】' + ELEMENTS.map(function (e, i) { return e + k.count[i]; }).join('・'));
+    L.push('【日干の強さ】' + LEVELS[k.level] + '（約' + k.supportPct + '%）　【喜用五行】' + r.kiyou[0].name + '・' + r.kiyou[1].name + '　【控えたい五行】' + ELEMENTS[k.imu]);
+    L.push('');
+    L.push('【命式の景色を読む】');
+    L.push('① 季節：' + r.steps.season);
+    L.push('② 五行：' + r.steps.balance);
+    L.push('③ 象意：' + r.steps.chips.map(function (c) { return c.pillar + '柱 ' + c.stem + '＝' + c.stemImg + '・' + c.branch + '＝' + c.branchImg; }).join('／'));
+    L.push('思い描いた景色は……「' + r.landscapeTitle + '」');
+    L.push('');
+    L.push('■1. 生まれ持った気質 ― あなたの中の自然');
+    d.s1.forEach(function (x) { L.push(x); });
+    L.push('');
+    L.push('■2. 恋愛・結婚・人間関係');
+    d.love.forEach(function (x) { L.push(x); });
+    L.push('');
+    L.push('■3. 仕事・適職・金運');
+    d.work.forEach(function (x) { L.push(x); });
+    L.push('');
+    L.push('■4. エネルギーバランスと開運アドバイス');
+    r.sections.s2.forEach(function (x) { L.push(x); });
+    var colors = [];
+    r.kiyou.forEach(function (e) { e.colors.forEach(function (c) { colors.push(c.name); }); });
+    L.push('開運カラー：' + colors.join('・'));
+    r.stones.forEach(function (x) { L.push('◆' + x.name + (x.el !== null ? '（' + ELEMENTS[x.el] + '）' : '') + '：' + x.text); });
+    d.care.forEach(function (x) { L.push(x); });
+    L.push('');
+    L.push('■5. これからの運気');
+    if (d.daiun) L.push(d.daiun);
+    d.years.forEach(function (y) { L.push('・' + y.label + '：' + y.text); });
+    L.push('');
+    L.push(r.closing);
+    L.push('');
+    L.push('salon de aimant（サロン・ドゥ・エマン）');
+    L.push('※本鑑定書は四柱推命・陰陽五行の考え方にもとづくもので、運命を決めつけたり、医療的な効果を保証したりするものではありません。');
+    return L.join('\n');
+  }
+
   // 画面だけに出す計算メモ（印刷されない）
   function calcNoteHtml(r) {
     var k = r.k;
@@ -636,6 +995,7 @@
       minute: hour === null ? null : parseInt(minSel.value, 10) || 0,
       place: placeSel.value,
       gender: g ? g.value : '',
+      kind: (form.querySelector('input[name="kind"]:checked') || {}).value || 'earcuff',
       stones: [1, 2, 3].map(function (n) {
         var v = document.getElementById('stone-' + n).value;
         if (v === 'custom') {
@@ -660,8 +1020,13 @@
     }
     showError('');
 
-    current = buildReport(input);
-    cert.innerHTML = renderCertificate(current);
+    if (input.kind === 'detail') {
+      current = buildDetailed(input);
+      cert.innerHTML = renderDetailed(current);
+    } else {
+      current = buildReport(input);
+      cert.innerHTML = renderCertificate(current);
+    }
     fitPrintSize();
 
     calcNote.innerHTML = calcNoteHtml(current);
@@ -718,7 +1083,7 @@
 
   function copyText() {
     if (!current) return;
-    var text = buildPlainText(current);
+    var text = current.kind === 'detail' ? buildPlainTextDetailed(current) : buildPlainText(current);
     var done = function () { showToast('鑑定書の文章をコピーしました ✦'); };
     var fail = function () {
       if (fallbackCopy(text)) done();
@@ -748,6 +1113,8 @@
   window.AimantKantei = {
     calculate: C.calculate,
     buildReport: buildReport,
-    buildPlainText: buildPlainText
+    buildPlainText: buildPlainText,
+    buildDetailed: buildDetailed,
+    buildPlainTextDetailed: buildPlainTextDetailed
   };
 })();
