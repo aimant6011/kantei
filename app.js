@@ -173,7 +173,9 @@
     { name: 'アクアマリン', el: 4, color: '水色', text: '澄んだ海の色をした石。心をやわらかくほどき、穏やかな人間関係を育みます。' },
     { name: 'ラピスラズリ', el: 4, color: '群青', text: '夜空のような深い青に金色が散る石。直感を磨き、幸運へ導くお守りとされます。' },
     { name: 'ヘマタイト', el: 4, color: 'メタリックブラック', text: '金属のような深い輝きを持つ石。気持ちを落ち着かせ、ぶれない強さを支えるお守りに。' },
-    { name: 'アメジスト', el: 4, color: 'パープル', text: '気品ある紫の石。心を静かに整え、穏やかな落ち着きを添えます。' }
+    { name: 'アメジスト', el: 4, color: 'パープル', text: '気品ある紫の石。心を静かに整え、穏やかな落ち着きを添えます。' },
+    // 五行に入れない特別な石（el: null）
+    { name: 'テラヘルツ', el: null, color: 'シルバー', text: '高純度のケイ素から生み出された特別な鉱石。ひんやりとした銀色の輝きが、心と体のコンディションを整えたいときのお守りとして愛されています。' }
   ];
   function findStone(name) {
     for (var i = 0; i < STONES.length; i++) if (STONES[i].name === name) return STONES[i];
@@ -266,7 +268,8 @@
     var stones = resolveStones(input.stones, k.kiyou, name);
     var stoneEls = [];
     stones.forEach(function (st) { if (st.el !== null && stoneEls.indexOf(st.el) === -1) stoneEls.push(st.el); });
-    var allKiyou = stones.every(function (st) { return st.el !== null && k.kiyou.indexOf(st.el) !== -1; });
+    // 五行のない石（特別な石・その他の石）は判定に含めない
+    var allKiyou = stoneEls.length > 0 && stones.every(function (st) { return st.el === null || k.kiyou.indexOf(st.el) !== -1; });
     var s3 = allKiyou
       ? stoneEls.map(function (e) { return '「' + ELEMENTS[e] + '」'; }).join('と') + 'の気を補い、' + name + 'にそっと寄り添う天然石です。'
       : name + 'のイヤーカフにあしらう天然石です。それぞれの石が持つ力が、毎日をやさしく支えてくれます。';
@@ -581,6 +584,10 @@
         STONES.forEach(function (st) { if (st.el === e) og.appendChild(option('c:' + st.name, st.name)); });
         sel.appendChild(og);
       });
+      var sp = document.createElement('optgroup');
+      sp.label = '特別な石（五行に入れない）';
+      STONES.forEach(function (st) { if (st.el === null) sp.appendChild(option('c:' + st.name, st.name)); });
+      sel.appendChild(sp);
       sel.appendChild(option('custom', 'その他（自由に入力）'));
       sel.addEventListener('change', function () {
         document.getElementById('stone-' + n + '-custom').hidden = sel.value !== 'custom';
