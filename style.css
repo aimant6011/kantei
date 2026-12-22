@@ -769,6 +769,26 @@ textarea {
   background: rgba(255, 255, 255, 0.55);
 }
 
+/* 命式の見かた（通変星・十二運のひとこと説明） */
+.chart-legend {
+  margin: 0.45em 0 0;
+  padding: 0.4em 0.7em;
+  border-left: 2px solid var(--gold-light);
+  font-size: 0.78em;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+.cert-section .chart-legend p {
+  margin: 0.1em 0;
+  font-size: 1em;
+  line-height: 1.6;
+}
+.chart-legend b {
+  margin-right: 0.6em;
+  font-weight: 700;
+  color: #b08a4a;
+}
+
 /* 五行の数と判定 */
 .judge {
   display: grid;

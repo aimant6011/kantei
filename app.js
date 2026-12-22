@@ -102,6 +102,10 @@
     'おっとりとした温かさの持ち主。愛され、守られながら力を伸ばします。'
   ];
 
+  // 十二運のひとこと（命式の見かた用。名前の字面で不安にならないよう、持ち味として表す）
+  var TWELVE_KW = ['素直に伸びる力', '自由な感性', '華やかさと向上心', '自立心と安定', '力強いリーダー性', '落ち着きと円熟',
+    '豊かな想像力と思いやり', 'ひとつを極める探究心', '大切なものを蓄え守る力', 'しがらみのないひらめき', '新しい可能性を育てる力', '周りから愛され育つ力'];
+
   var STRENGTH_TEXT = [
     'まわりの人や環境から力を受け取り、しなやかに輝くタイプです。人の気持ちに敏感なぶん疲れをためやすいので、ご自身を満たす時間を意識して持ちましょう。',
     '風を受け流す若竹のように、柔らかさの中に芯を持つタイプです。支えてくれる人や安心できる居場所を大切にするほど、本来の力がのびやかに育ちます。',
@@ -366,11 +370,11 @@
     }
     var table = '<table class="pillars" aria-label="命式">' +
       '<thead><tr><th></th><th>時柱</th><th>日柱</th><th>月柱</th><th>年柱</th></tr></thead><tbody>' +
-      row('通変星', function (d, c) { return c === 'day' ? '日主' : STARS[d.stemStar]; }, 'r-star') +
+      row('天干通変星', function (d, c) { return c === 'day' ? '日主' : STARS[d.stemStar]; }, 'r-star') +
       row('天干', function (d) { return STEMS[d.stem]; }, 'r-gz') +
       row('地支', function (d) { return BRANCHES[d.branch]; }, 'r-gz') +
       row('蔵干', function (d) { return d.hidden.map(function (h) { return STEMS[h]; }).join(''); }, 'r-small') +
-      row('通変星', function (d) { return STARS[d.branchStar]; }, 'r-star') +
+      row('蔵干通変星', function (d) { return STARS[d.branchStar]; }, 'r-star') +
       row('十二運', function (d) { return TWELVE[d.stage]; }, 'r-star') +
       '</tbody></table>';
 
@@ -387,7 +391,22 @@
       '<div><dt>控えたい五行</dt><dd>' + ELEMENTS[k.imu] + '</dd></div>' +
       '<div><dt>空亡</dt><dd>' + k.kuubou.map(function (b) { return BRANCHES[b]; }).join('') + '</dd></div></dl>';
 
-    return { table: table, bars: '<ul class="balance" aria-label="五行の数">' + bars + '</ul>', summary: summary };
+    // 命式の見かた：この命式に出ている通変星・十二運だけを、短い説明つきで並べる
+    var starSeen = [], stageSeen = [];
+    cols.forEach(function (c) {
+      var d = k.detail[c];
+      if (!d) return;
+      [c === 'day' ? null : d.stemStar, d.branchStar].forEach(function (n) { if (n !== null && starSeen.indexOf(n) === -1) starSeen.push(n); });
+      if (stageSeen.indexOf(d.stage) === -1) stageSeen.push(d.stage);
+    });
+    var legend = '<div class="chart-legend">' +
+      '<p><b>通変星</b>性格の傾向や得意なこと。' +
+        starSeen.map(function (n) { return STARS[n] + '＝' + STAR_INFO[n].key; }).join('、') + '</p>' +
+      '<p><b>十二運</b>エネルギーの強さや特徴。名前は人の一生の歩みにたとえたもので、良い・悪いを表すものではありません。' +
+        stageSeen.map(function (n) { return TWELVE[n] + '＝' + TWELVE_KW[n]; }).join('、') + '</p>' +
+      '</div>';
+
+    return { table: table, bars: '<ul class="balance" aria-label="五行の数">' + bars + '</ul>', summary: summary, legend: legend };
   }
 
   function renderCertificate(r) {
@@ -439,6 +458,7 @@
             '<div class="cert-chart">' + ch.table + '</div>' +
             '<div class="cert-side">' + ch.bars + ch.summary + '</div>' +
           '</div>' +
+          ch.legend +
         '</section>' +
       '</div></div>';
 
@@ -707,11 +727,19 @@
     var face = '社会での顔を表す月干の星は「' + STARS[det.month.stemStar] + '」。外からは、' + D.SOCIAL[det.month.stemStar] + 'として映ることが多いでしょう。' +
       '一方、素顔を表す日支の十二運は「' + TWELVE[det.day.stage] + '」。' + TWELVE_TEXT[det.day.stage] + D.TWELVE_DEEP[det.day.stage];
     var key1 = function (n) { return STAR_INFO[n].key.split('・')[0]; };
-    var roots = '年柱（ルーツ・若い頃の環境）の星は「' + STARS[det.year.stemStar] + '」（' + STAR_INFO[det.year.stemStar].key + '）';
-    roots += det.hour
-      ? '、時柱（晩年・心の奥の願い）の星は「' + STARS[det.hour.stemStar] + '」（' + STAR_INFO[det.hour.stemStar].key + '）。若い頃は' + key1(det.year.stemStar) +
-        'を土台に歩み、年齢を重ねるほど' + key1(det.hour.stemStar) + 'の持ち味が表に出てきます。'
-      : '。若い頃に育まれた' + key1(det.year.stemStar) + 'が、あなたの土台になっています。';
+    var roots = ['年柱（ルーツ・若い頃の環境）の天干通変星は「' + STARS[det.year.stemStar] + '」（' + STAR_INFO[det.year.stemStar].key + '）' +
+      (det.hour
+        ? '、時柱（晩年・心の奥の願い）の天干通変星は「' + STARS[det.hour.stemStar] + '」（' + STAR_INFO[det.hour.stemStar].key + '）。若い頃は' + key1(det.year.stemStar) +
+          'を土台に歩み、年齢を重ねるほど' + key1(det.hour.stemStar) + 'の持ち味が表に出てきます。'
+        : '。若い頃に育まれた' + key1(det.year.stemStar) + 'が、あなたの土台になっています。')];
+    // 年柱・時柱の蔵干通変星：受け継いだものと、心の奥の本音
+    var hid = '年柱の蔵干通変星は「' + STARS[det.year.branchStar] + '」（' + STAR_INFO[det.year.branchStar].key + '）。ご家族や育った環境から、' +
+      D.INHERIT[det.year.branchStar] + 'を受け継いでいます。';
+    if (det.hour) {
+      hid += '時柱の蔵干通変星は「' + STARS[det.hour.branchStar] + '」（' + STAR_INFO[det.hour.branchStar].key + '）。心の奥には「' +
+        D.HEART[det.hour.branchStar] + '」という思いがあり、年齢を重ねるほど、その思いが暮らしの支えになっていきます。';
+    }
+    roots.push(hid);
     var kb = k.kuubou;
     var kbName = BRANCHES[kb[0]] + BRANCHES[kb[1]];
     var refY = k.ryuunen[0].year;
@@ -841,7 +869,7 @@
 
     B.push('<div class="flow-block"><section class="cert-greeting"><h3>ごあいさつ</h3>' + paras(DETAIL_GREETING) + '</section></div>');
     add(h3('', 'あなたの命式') +
-      '<div class="cert-data"><div class="cert-chart">' + ch.table + '</div><div class="cert-side">' + ch.bars + ch.summary + '</div></div>', 'head');
+      '<div class="cert-data"><div class="cert-chart">' + ch.table + '</div><div class="cert-side">' + ch.bars + ch.summary + '</div></div>' + ch.legend, 'head');
     add(h3('', '命式の景色を読む') +
       '<div class="scene-reading"><dl>' +
         '<div><dt>① 季節</dt><dd>' + esc(st.season) + '</dd></div>' +
@@ -859,7 +887,8 @@
     add(subH('あなたが輝くために') + p(e.shine));
     add(subH('心の原動力') + p(e.motive));
     add(subH('社会での顔と、素顔') + p(e.face));
-    add(subH('ルーツと、これからの持ち味') + p(e.roots));
+    add(subH('ルーツと、これからの持ち味') + p(e.roots[0]));
+    add(p(e.roots[1]), 'cont');
     add(subH('空亡（天中殺）') + p(e.kuubou));
 
     // 2. 恋愛・結婚・人間関係
@@ -979,7 +1008,7 @@
     L.push('【社会での顔と、素顔】');
     L.push(e.face);
     L.push('【ルーツと、これからの持ち味】');
-    L.push(e.roots);
+    e.roots.forEach(function (x) { L.push(x); });
     L.push('【空亡（天中殺）】');
     L.push(e.kuubou);
     L.push('');
