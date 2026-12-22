@@ -721,7 +721,9 @@
     while (brOf(startY) !== kb[0]) startY++;
     var nowIn = startY <= refY;
     var kuu = '空亡（天中殺）は「' + kbName + '」。' + D.KUUBOU[kb[0] / 2] +
-      BRANCHES[kb[0]] + '・' + BRANCHES[kb[1]] + 'の年は、新しく始めるより内面を整え、準備や見直しをするのに向く時期と考えます。' +
+      '空亡は、12年のうち2年ずつ、誰にでも巡ってくる時期です。「悪いことが起こる時期」と言われることもありますが、本来の四柱推命では、次の運気に向けて土台を整える「準備の時期」と考えます。' +
+      'この2年間は、身の回りや人間関係の整理、これまでの歩みの振り返り、学びや資格の勉強、心と体を休めることに向いています。' +
+      '転機や変化が訪れることもありますが、避けようとするより「どう向き合い、どう生かすか」を考えて丁寧に進めれば、次のステージへの大切な一歩になります。' +
       (nowIn ? '今は' + startY + '年・' + (startY + 1) + '年のこの時期にあたります。' : '次は' + startY + '年・' + (startY + 1) + '年です。');
     var essence = {
       lead: r.name + 'の命式から思い描いた景色は、「' + title + '」。その主役である日干は「' + STEMS[k.dayStem] + '（' + STEM_READING[k.dayStem] + '）」、' +
@@ -829,101 +831,109 @@
         '</div>' +
       '</div></div>';
 
-    var page2 = '' +
-      '<div class="cert-page pg-2"><div class="cert-frame">' +
-        '<section class="cert-greeting"><h3>ごあいさつ</h3>' + paras(DETAIL_GREETING) + '</section>' +
-        '<section class="cert-section"><h3>あなたの命式</h3>' +
-          '<div class="cert-data"><div class="cert-chart">' + ch.table + '</div><div class="cert-side">' + ch.bars + ch.summary + '</div></div>' +
-        '</section>' +
-      '</div></div>';
-
+    // 2〜7ページ目：鑑定文を小さなまとまり（ブロック）に分け、印刷前に順番に流し込む
     var e = d.essence;
     var subH = function (t) { return '<h4 class="sub-h">' + t + '</h4>'; };
+    var p = function (t, cls) { return '<p' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(t) + '</p>'; };
+    var h3 = function (n, t) { return '<h3>' + (n ? '<span class="num">' + n + '</span>' : '') + t + '</h3>'; };
+    var B = [];
+    var add = function (html, kind) { B.push('<div class="flow-block cert-section' + (kind ? ' ' + kind : '') + '">' + html + '</div>'); };
 
-    var page3 = '' +
-      '<div class="cert-page pg-3"><div class="cert-frame">' +
-        '<section class="cert-section scene-reading">' +
-          '<h3>命式の景色を読む</h3>' +
-          '<dl>' +
-            '<div><dt>① 季節</dt><dd>' + esc(st.season) + '</dd></div>' +
-            '<div><dt>② 五行</dt><dd>' + esc(st.balance) + '</dd></div>' +
-            '<div><dt>③ 象意</dt><dd><ul class="chips">' + chips + '</ul></dd></div>' +
-          '</dl>' +
-        '</section>' +
-        '<section class="cert-section essence"><h3><span class="num">1</span>あなたの本質 ―<wbr> 命式の中の自然</h3>' +
-          '<p class="lead">' + esc(e.lead) + '</p>' + paras([e.core]) +
-        '</section>' +
-      '</div></div>';
+    B.push('<div class="flow-block"><section class="cert-greeting"><h3>ごあいさつ</h3>' + paras(DETAIL_GREETING) + '</section></div>');
+    add(h3('', 'あなたの命式') +
+      '<div class="cert-data"><div class="cert-chart">' + ch.table + '</div><div class="cert-side">' + ch.bars + ch.summary + '</div></div>', 'head');
+    add(h3('', '命式の景色を読む') +
+      '<div class="scene-reading"><dl>' +
+        '<div><dt>① 季節</dt><dd>' + esc(st.season) + '</dd></div>' +
+        '<div><dt>② 五行</dt><dd>' + esc(st.balance) + '</dd></div>' +
+        '<div><dt>③ 象意</dt><dd><ul class="chips">' + chips + '</ul></dd></div>' +
+      '</dl></div>', 'head');
 
-    var page4 = '' +
-      '<div class="cert-page pg-4"><div class="cert-frame">' +
-        '<section class="cert-section essence">' +
-          subH('陰陽と、生まれた季節') + paras(e.nature) +
-          subH('あなたの長所') + '<ul class="points">' + e.good.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
-          subH('気をつけたいところ') + paras([e.care]) +
-          subH('あなたが輝くために') + paras([e.shine]) +
-        '</section>' +
-      '</div></div>';
+    // 1. 本質
+    add(h3(1, 'あなたの本質 ―<wbr> 命式の中の自然') + p(e.lead, 'lead'), 'head');
+    add(p(e.core), 'cont');
+    add(subH('陰陽と、生まれた季節') + p(e.nature[0]));
+    add(p(e.nature[1]), 'cont');
+    add(subH('あなたの長所') + '<ul class="points">' + e.good.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>');
+    add(subH('気をつけたいところ') + p(e.care));
+    add(subH('あなたが輝くために') + p(e.shine));
+    add(subH('心の原動力') + p(e.motive));
+    add(subH('社会での顔と、素顔') + p(e.face));
+    add(subH('ルーツと、これからの持ち味') + p(e.roots));
+    add(subH('空亡（天中殺）') + p(e.kuubou));
 
-    var page5 = '' +
-      '<div class="cert-page pg-5"><div class="cert-frame">' +
-        '<section class="cert-section essence">' +
-          subH('心の原動力') + paras([e.motive]) +
-          subH('社会での顔と、素顔') + paras([e.face]) +
-          subH('ルーツと、これからの持ち味') + paras([e.roots]) +
-          subH('空亡（天中殺）') + paras([e.kuubou]) +
-        '</section>' +
-      '</div></div>';
+    // 2. 恋愛・結婚・人間関係
+    add(h3(2, '恋愛・結婚・<wbr>人間関係') + subH('恋愛と結婚') + p(d.love[0]), 'head');
+    d.love.slice(1).forEach(function (x) { add(p(x), 'cont'); });
+    add(subH('人間関係と相性') + p(d.relation[0]));
+    d.relation.slice(1).forEach(function (x) { add(p(x), 'cont'); });
 
-    var page6 = '' +
-      '<div class="cert-page pg-6"><div class="cert-frame">' +
-        '<section class="cert-section"><h3><span class="num">2</span>恋愛・結婚・<wbr>人間関係</h3>' +
-          subH('恋愛と結婚') + paras(d.love) +
-          subH('人間関係と相性') + paras(d.relation) +
-        '</section>' +
-      '</div></div>';
+    // 3. 仕事・適職・金運
+    add(h3(3, '仕事・適職・<wbr>金運') + subH('仕事での力の生かし方') + p(d.work.style), 'head');
+    add('<dl class="work-list">' +
+        '<div><dt>向いている環境</dt><dd>' + esc(d.work.env) + '</dd></div>' +
+        '<div><dt>適職の例</dt><dd>' + esc(d.work.jobs) + '</dd></div>' +
+      '</dl>', 'cont');
+    add(subH('仕事運を上げるには') + p(d.work.tip));
+    add(subH('金運') + p(d.work.money[0]));
+    add(p(d.work.money[1]), 'cont');
 
-    var page7 = '' +
-      '<div class="cert-page pg-7"><div class="cert-frame">' +
-        '<section class="cert-section"><h3><span class="num">3</span>仕事・適職・<wbr>金運</h3>' +
-          subH('仕事での力の生かし方') + paras([d.work.style]) +
-          '<dl class="work-list">' +
-            '<div><dt>向いている環境</dt><dd>' + esc(d.work.env) + '</dd></div>' +
-            '<div><dt>適職の例</dt><dd>' + esc(d.work.jobs) + '</dd></div>' +
-          '</dl>' +
-          subH('仕事運を上げるには') + paras([d.work.tip]) +
-          subH('金運') + paras(d.work.money) +
-        '</section>' +
-        '<section class="cert-section"><h3><span class="num">4</span>エネルギーバランスと<wbr>開運アドバイス</h3>' +
-          paras(r.sections.s2) +
-          '<ul class="color-chips" aria-label="開運カラー">' + colors.join('') + '</ul>' +
-        '</section>' +
-      '</div></div>';
+    // 4. エネルギーバランスと開運アドバイス
+    var s2 = r.sections.s2;
+    add(h3(4, 'エネルギーバランスと<wbr>開運アドバイス') + p(s2[0]), 'head');
+    s2.slice(1).forEach(function (x) { add(p(x), 'cont'); });
+    add('<ul class="color-chips" aria-label="開運カラー">' + colors.join('') + '</ul>', 'cont');
+    add(subH('開運の石') + (d.stoneNote ? '<p class="stone-note">' + esc(d.stoneNote) + '</p>' : '') + '<ul class="stones">' + stones + '</ul>');
+    add(subH('毎日の開運アクション') + paras(d.care, 'earcuff'));
 
-    var page8 = '' +
-      '<div class="cert-page pg-8"><div class="cert-frame">' +
-        '<section class="cert-section">' +
-          subH('開運の石') +
-          (d.stoneNote ? '<p class="stone-note">' + esc(d.stoneNote) + '</p>' : '') +
-          '<ul class="stones">' + stones + '</ul>' +
-          subH('毎日の開運アクション') +
-          paras(d.care, 'earcuff') +
-        '</section>' +
-        '<section class="cert-section"><h3><span class="num">5</span>これからの運気</h3>' +
-          paras(d.daiun) +
-          '<ul class="years">' + d.years.map(function (y) { return '<li><b>' + y.label + '</b>　' + y.text + '</li>'; }).join('') + '</ul>' +
-        '</section>' +
-        '<p class="cert-closing">' + esc(r.closing) + '</p>' +
-        '<footer class="cert-footer">' +
-          '<p class="cert-brand">salon de aimant</p>' +
-          '<p class="kana">サロン・ドゥ・エマン</p>' +
-          '<p class="cert-note">※本鑑定書は四柱推命・陰陽五行の考え方にもとづくもので、運命を決めつけたり、医療的な効果を保証したりするものではありません。</p>' +
-        '</footer>' +
+    // 5. これからの運気
+    add(h3(5, 'これからの運気') + p(d.daiun[0]), 'head');
+    d.daiun.slice(1).forEach(function (x) { add(p(x), 'cont'); });
+    add('<ul class="years">' + d.years.map(function (y) { return '<li><b>' + y.label + '</b>　' + y.text + '</li>'; }).join('') + '</ul>', 'cont');
+
+    B.push('<div class="flow-block"><p class="cert-closing">' + esc(r.closing) + '</p>' +
+      '<footer class="cert-footer">' +
+        '<p class="cert-brand">salon de aimant</p>' +
+        '<p class="kana">サロン・ドゥ・エマン</p>' +
+        '<p class="cert-note">※本鑑定書は四柱推命・陰陽五行の考え方にもとづくもので、運命を決めつけたり、医療的な効果を保証したりするものではありません。</p>' +
+      '</footer></div>');
+    r.flowBlocks = B;
+
+    var inner = function (n) { return '<div class="cert-page pg-' + n + '"><div class="cert-frame flow-page" data-page="' + n + '"></div></div>'; };
+
+    // 8ページ目（裏表紙）：文章は入れず、サロン名だけ
+    var back = '' +
+      '<div class="cert-page pg-8 back-cover"><div class="cert-frame">' +
+        '<div class="back-brand"><p class="cert-brand">salon de aimant</p><p class="kana">サロン・ドゥ・エマン</p></div>' +
       '</div></div>';
 
     // 中とじの面付け（A4用紙2枚）：1枚目 表[8|1] 裏[2|7]、2枚目 表[6|3] 裏[4|5]
-    return '<div class="sheet">' + page8 + cover + '</div><div class="sheet">' + page2 + page7 + '</div>' +
-      '<div class="sheet">' + page6 + page3 + '</div><div class="sheet">' + page4 + page5 + '</div>';
+    return '<div class="sheet">' + back + cover + '</div><div class="sheet">' + inner(2) + inner(7) + '</div>' +
+      '<div class="sheet">' + inner(6) + inner(3) + '</div><div class="sheet">' + inner(4) + inner(5) + '</div>';
+  }
+
+  // ブロックを2〜7ページ目へ順に流し込む。全部入れば true
+  function flowInto(root, blocks) {
+    var pages = [];
+    for (var n = 2; n <= 7; n++) {
+      var f = root.querySelector('.flow-page[data-page="' + n + '"]');
+      f.innerHTML = '';
+      pages.push(f);
+    }
+    var pi = 0;
+    var tmp = document.createElement('div');
+    for (var b = 0; b < blocks.length; b++) {
+      tmp.innerHTML = blocks[b];
+      var el = tmp.firstChild;
+      pages[pi].appendChild(el);
+      while (pages[pi].scrollHeight > pages[pi].clientHeight) {
+        if (pages[pi].children.length === 1 || pi === pages.length - 1) return false;
+        pages[pi].removeChild(el);
+        pi++;
+        pages[pi].appendChild(el);
+      }
+    }
+    return true;
   }
 
   function buildPlainTextDetailed(r) {
@@ -1191,15 +1201,23 @@
     box.appendChild(clone);
     document.body.appendChild(box);
     var frames = clone.querySelectorAll('.cert-frame');
+    var blocks = current && current.kind === 'detail' ? current.flowBlocks : null;
     var fits = function () {
+      if (blocks && !flowInto(clone, blocks)) return false;
       return Array.prototype.every.call(frames, function (f) { return f.scrollHeight <= f.clientHeight; });
     };
 
-    // 表面・裏面とも同じ文字の大きさで、両方のページに収まるいちばん大きいサイズ（最大13pt）
+    // 表面・裏面とも同じ文字の大きさで、すべてのページに収まるいちばん大きいサイズ（最大13pt）
     var size = 13;
     for (; size > 7; size -= 0.25) {
       clone.style.setProperty('--print-size', size + 'pt');
       if (fits()) break;
+    }
+    // 詳しい鑑定書：印刷サイズで決まったページ割りを、そのまま本物の鑑定書に写す
+    if (blocks) {
+      for (var n = 2; n <= 7; n++) {
+        cert.querySelector('.flow-page[data-page="' + n + '"]').innerHTML = clone.querySelector('.flow-page[data-page="' + n + '"]').innerHTML;
+      }
     }
     document.body.removeChild(box);
     cert.style.setProperty('--print-size', size + 'pt');

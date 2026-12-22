@@ -1154,8 +1154,39 @@ textarea {
   color: var(--gold);
   font-size: 0.8em;
 }
-.cert-section > .sub-h:first-child {
-  margin-top: 0.1em;
+/* 2〜7ページ目に流し込むブロックの間隔 */
+.flow-block {
+  margin-top: 0;
+}
+.flow-block.head {
+  margin-top: 0.85em;
+}
+.flow-page > .flow-block:first-child,
+.flow-page > .flow-block:first-child > .sub-h:first-child,
+.flow-page > .flow-block:first-child .cert-greeting {
+  margin-top: 0;
+}
+
+/* 8ページ目（裏表紙）：サロン名だけ */
+.back-cover .cert-frame {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+.back-brand {
+  margin-bottom: 2.5em;
+  text-align: center;
+}
+.back-brand .cert-brand {
+  margin: 0;
+  font-size: 1.3em;
+}
+.back-brand .kana {
+  margin: 0.2em 0 0;
+  font-size: 0.7em;
+  letter-spacing: 0.25em;
+  color: var(--text-soft);
 }
 .cert-section p.lead {
   font-family: var(--cute);
@@ -1178,12 +1209,13 @@ textarea {
 }
 .work-list > div {
   display: grid;
-  grid-template-columns: 6.2em minmax(0, 1fr);
+  grid-template-columns: 7.4em minmax(0, 1fr);
   gap: 0.5em;
   margin: 0.15em 0;
   line-height: 1.65;
 }
 .work-list dt {
+  white-space: nowrap;
   font-weight: 700;
   color: #b08a4a;
 }
