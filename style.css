@@ -449,6 +449,10 @@ textarea {
 .pg-2 { order: 2; }
 .pg-3 { order: 3; }
 .pg-4 { order: 4; }
+.pg-5 { order: 5; }
+.pg-6 { order: 6; }
+.pg-7 { order: 7; }
+.pg-8 { order: 8; }
 
 @container (max-width: 520px) {
   .certificate {
@@ -1133,6 +1137,58 @@ textarea {
   .scene-reading .chips {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+
+/* 詳しい鑑定書（8ページ）の小見出し・箇条書き */
+.cert-section .sub-h {
+  font-family: var(--cute);
+  font-size: 0.95em;
+  font-weight: 500;
+  color: #9a6a5f;
+  letter-spacing: 0.04em;
+  margin: 0.75em 0 0.25em;
+}
+.cert-section .sub-h::before {
+  content: "✦ ";
+  color: var(--gold);
+  font-size: 0.8em;
+}
+.cert-section > .sub-h:first-child {
+  margin-top: 0.1em;
+}
+.cert-section p.lead {
+  font-family: var(--cute);
+  color: #7d5a4f;
+}
+.points {
+  margin: 0.1em 0 0.35em;
+  padding: 0;
+  list-style: none;
+  font-size: 0.92em;
+  line-height: 1.7;
+}
+.points li::before {
+  content: "◇ ";
+  color: var(--gold);
+}
+.work-list {
+  margin: 0.3em 0 0.2em;
+  font-size: 0.92em;
+}
+.work-list > div {
+  display: grid;
+  grid-template-columns: 6.2em minmax(0, 1fr);
+  gap: 0.5em;
+  margin: 0.15em 0;
+  line-height: 1.65;
+}
+.work-list dt {
+  font-weight: 700;
+  color: #b08a4a;
+}
+.work-list dd {
+  margin: 0;
 }
 
 @page {

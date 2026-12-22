@@ -643,20 +643,6 @@
     '人間関係では、頼られる側になりやすいリーダータイプ。ときには人に任せることで、関係がよりなめらかになります。'
   ];
 
-  // いちばん力を持つ星で見る、仕事の向き方と適職
-  var WORK_TEXT = [
-    { text: '自分のペースで専門性を磨ける仕事で力を発揮します。', jobs: '独立・自営、専門職、技術職' },
-    { text: '仲間と目標に向かって動く仕事で力を発揮します。', jobs: '営業、チームのまとめ役、イベント・企画' },
-    { text: '人を喜ばせ、楽しさを届ける仕事が向いています。', jobs: '飲食、美容、サービス業、趣味を生かした仕事' },
-    { text: '感性と表現力を生かせる仕事で輝きます。', jobs: 'デザイン・美容・アート、文章や講師、技術を極める仕事' },
-    { text: '人と人とをつなぎ、物事を動かす仕事が向いています。', jobs: '営業、販売、商売、広報' },
-    { text: 'こつこつ積み上げ、信頼で評価される仕事が向いています。', jobs: '事務・経理、販売、店舗運営、堅実な組織での仕事' },
-    { text: 'スピード感のある現場や、決断を任される仕事で力を発揮します。', jobs: '現場の責任者、営業、体を動かす仕事、起業' },
-    { text: '組織の中で信頼を積み、責任ある立場を担う仕事が向いています。', jobs: '管理職、公的な仕事、秘書、教育' },
-    { text: 'ひらめきや独自の視点を生かせる仕事が向いています。', jobs: '企画・研究、占い・ヒーリング、IT、自由業' },
-    { text: '学びや知識を生かし、人を導く仕事が向いています。', jobs: '教育・講師、カウンセラー、福祉、研究' }
-  ];
-
   // 命式の星の数（天干＋地支の本気。日干は除く）
   function countStars(k) {
     var n = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -702,7 +688,6 @@
     });
     var title = landscapeTitle(layout, p.hour ? p.hour.branch : null);
     var stars = countStars(k);
-    var s = r.sections;
     // 開運アドバイスの石：「自動」は喜用五行の中から、生まれた季節に合う石を選ぶ
     var season = MONTH_SEASON[p.month.branch];
     r.stones = resolveStones(input.stones, k.kiyou, r.name, season);
@@ -710,31 +695,83 @@
       ? MONTH_WORD[p.month.branch] + '生まれの' + r.name + 'には、喜用五行の中から、' + SEASON_STONE_WHY[season] + 'を選びました。'
       : '';
 
-    // 1. 気質：景色の名前から始める
-    var s1 = s.s1.slice();
-    s1[0] = s1[0].replace(r.name + 'を自然にたとえると、「' + r.title + '」。日干の', r.name + 'の命式から思い描いた景色は、「' + title + '」。その主役である日干の');
+    var D = window.AimantDetailData;
+    var sd = D.STEM_DEEP[k.dayStem];
+    var yin = k.dayStem % 2;
+    var det = k.detail;
+
+    // 1. 本質（いちばん詳しく）
+    var mainS = STAR_INFO[k.mainStar];
+    var motive = '命式でいちばん力を持つ星は「' + STARS[k.mainStar] + '」（' + mainS.key + '）。' + D.STAR_DEEP[k.mainStar];
+    if (k.subStar !== null) motive += '次いで「' + STARS[k.subStar] + '」（' + STAR_INFO[k.subStar].key + '）も目立ちます。' + STAR_INFO[k.subStar].text;
+    var face = '社会での顔を表す月干の星は「' + STARS[det.month.stemStar] + '」。外からは、' + D.SOCIAL[det.month.stemStar] + 'として映ることが多いでしょう。' +
+      '一方、素顔を表す日支の十二運は「' + TWELVE[det.day.stage] + '」。' + TWELVE_TEXT[det.day.stage] + D.TWELVE_DEEP[det.day.stage];
+    var key1 = function (n) { return STAR_INFO[n].key.split('・')[0]; };
+    var roots = '年柱（ルーツ・若い頃の環境）の星は「' + STARS[det.year.stemStar] + '」（' + STAR_INFO[det.year.stemStar].key + '）';
+    roots += det.hour
+      ? '、時柱（晩年・心の奥の願い）の星は「' + STARS[det.hour.stemStar] + '」（' + STAR_INFO[det.hour.stemStar].key + '）。若い頃は' + key1(det.year.stemStar) +
+        'を土台に歩み、年齢を重ねるほど' + key1(det.hour.stemStar) + 'の持ち味が表に出てきます。'
+      : '。若い頃に育まれた' + key1(det.year.stemStar) + 'が、あなたの土台になっています。';
+    var kb = k.kuubou;
+    var kbName = BRANCHES[kb[0]] + BRANCHES[kb[1]];
+    var refY = k.ryuunen[0].year;
+    var brOf = function (y) { return ((y - 4) % 12 + 12) % 12; };
+    // 今まさに空亡の2年間にいれば、その2年を、そうでなければ次の2年を示す
+    var startY = brOf(refY) === kb[1] ? refY - 1 : refY;
+    while (brOf(startY) !== kb[0]) startY++;
+    var nowIn = startY <= refY;
+    var kuu = '空亡（天中殺）は「' + kbName + '」。' + D.KUUBOU[kb[0] / 2] +
+      BRANCHES[kb[0]] + '・' + BRANCHES[kb[1]] + 'の年は、新しく始めるより内面を整え、準備や見直しをするのに向く時期と考えます。' +
+      (nowIn ? '今は' + startY + '年・' + (startY + 1) + '年のこの時期にあたります。' : '次は' + startY + '年・' + (startY + 1) + '年です。');
+    var essence = {
+      lead: r.name + 'の命式から思い描いた景色は、「' + title + '」。その主役である日干は「' + STEMS[k.dayStem] + '（' + STEM_READING[k.dayStem] + '）」、' +
+        (yin ? '陰' : '陽') + 'の' + ELEMENTS[k.dayElement] + 'です。',
+      core: sd.core,
+      nature: [D.YINYANG[yin], CHOKOU[k.dayElement][season]],
+      good: sd.good,
+      care: sd.care,
+      shine: sd.shine,
+      motive: motive,
+      face: face,
+      roots: roots,
+      kuubou: kuu
+    };
 
     // 2. 恋愛・結婚・人間関係
-    var love = ['日支（パートナーの場所）の星は「' + STARS[k.detail.day.branchStar] + '」。' + LOVE_TEXT[k.detail.day.branchStar] + partnerText(input, stars),
-      RELATION_TEXT[k.level]];
+    var love = [D.LOVE_CHARM[k.dayStem],
+      '日支（パートナーの場所）の星は「' + STARS[det.day.branchStar] + '」。' + LOVE_TEXT[det.day.branchStar] + partnerText(input, stars),
+      D.LOVE_ADVICE[det.day.branchStar]];
+    var relation = [RELATION_TEXT[k.level], D.FRIEND_STYLE[det.month.stemStar],
+      '相性のよい相手：日干が「' + ELEMENTS[k.kiyou[0]] + '」や「' + ELEMENTS[k.kiyou[1]] + '」の人――' + D.ELEMENT_PEOPLE[k.kiyou[0]] + '人や、' +
+        D.ELEMENT_PEOPLE[k.kiyou[1]] + '人――は、あなたに必要な気を運んでくれる存在です。一緒にいると自然と元気が湧き、心が整っていくでしょう。'];
 
     // 3. 仕事・適職・金運
-    var w = WORK_TEXT[k.mainStar];
-    var work = ['いちばん力を持つ「' + STARS[k.mainStar] + '」の星から見ると、' + w.text + '向いている分野の例：' + w.jobs + '。',
-      moneyText(k, stars)];
+    var wd = D.WORK_DEEP[k.mainStar];
+    var work = {
+      style: 'いちばん力を持つ「' + STARS[k.mainStar] + '」の星から見ると、' + wd.style,
+      env: wd.env,
+      jobs: wd.jobs,
+      tip: wd.tip,
+      money: [moneyText(k, stars), '金運を育てるヒント：' + D.MONEY_TIP[k.kiyou[0]]]
+    };
 
     // 4. 開運アドバイス
     var care = [r.kiyou[0].care];
     if (r.kiyou[1].care !== r.kiyou[0].care) care.push(r.kiyou[1].care);
 
-    // 5. これからの運気
-    var daiun = null;
+    // 5. これからの運気（今の大運と次の大運）
+    var daiun = [];
     if (k.daiun && k.daiun.current >= 0) {
       var cur = k.daiun.list[k.daiun.current];
-      daiun = fmtAge(cur.from) + '歳〜' + fmtAge(cur.to) + '歳ごろは「' + gz(cur) + '」の大運（10年の流れ）。テーマの星は「' + STARS[cur.star] + '」、勢いを表す十二運は「' +
-        TWELVE[cur.stage] + '」です。' + STAR_INFO[cur.star].luck;
-    } else if (!k.daiun) {
-      daiun = '性別を入力すると、10年ごとの運気（大運）も鑑定します。';
+      daiun.push(fmtAge(cur.from) + '歳〜' + fmtAge(cur.to) + '歳ごろは「' + gz(cur) + '」の大運（10年の流れ）。テーマの星は「' + STARS[cur.star] + '」、勢いを表す十二運は「' +
+        TWELVE[cur.stage] + '」です。' + STAR_INFO[cur.star].luck);
+      var nx = k.daiun.list[k.daiun.current + 1];
+      if (nx) daiun.push('次の' + fmtAge(nx.from) + '歳〜' + fmtAge(nx.to) + '歳ごろは「' + gz(nx) + '」の大運。テーマの星は「' + STARS[nx.star] + '」で、' + STAR_INFO[nx.star].year);
+    } else if (k.daiun) {
+      var first = k.daiun.list[0];
+      daiun.push(fmtAge(first.from) + '歳ごろから「' + gz(first) + '」の大運が始まります。テーマの星は「' + STARS[first.star] + '」。' + STAR_INFO[first.star].luck);
+    } else {
+      daiun.push('性別を入力すると、10年ごとの運気（大運）も鑑定します。');
     }
     var years = k.ryuunen.map(function (y) {
       return { label: y.year + '年（' + gz(y) + '・' + STARS[y.star] + '）', text: STAR_INFO[y.star].year };
@@ -744,7 +781,7 @@
     r.landscapeTitle = title;
     r.layout = layout;
     r.steps = landscapeSteps(k, layout);
-    r.detail = { s1: s1, love: love, work: work, care: care, daiun: daiun, years: years, stoneNote: stoneNote };
+    r.detail = { essence: essence, love: love, relation: relation, work: work, care: care, daiun: daiun, years: years, stoneNote: stoneNote };
     return r;
   }
 
@@ -798,6 +835,13 @@
         '<section class="cert-section"><h3>あなたの命式</h3>' +
           '<div class="cert-data"><div class="cert-chart">' + ch.table + '</div><div class="cert-side">' + ch.bars + ch.summary + '</div></div>' +
         '</section>' +
+      '</div></div>';
+
+    var e = d.essence;
+    var subH = function (t) { return '<h4 class="sub-h">' + t + '</h4>'; };
+
+    var page3 = '' +
+      '<div class="cert-page pg-3"><div class="cert-frame">' +
         '<section class="cert-section scene-reading">' +
           '<h3>命式の景色を読む</h3>' +
           '<dl>' +
@@ -806,26 +850,67 @@
             '<div><dt>③ 象意</dt><dd><ul class="chips">' + chips + '</ul></dd></div>' +
           '</dl>' +
         '</section>' +
-      '</div></div>';
-
-    var page3 = '' +
-      '<div class="cert-page pg-3"><div class="cert-frame">' +
-        '<section class="cert-section"><h3><span class="num">1</span>生まれ持った気質 ―<wbr> あなたの中の自然</h3>' + paras(d.s1) + '</section>' +
-        '<section class="cert-section"><h3><span class="num">2</span>恋愛・結婚・<wbr>人間関係</h3>' + paras(d.love) + '</section>' +
-        '<section class="cert-section"><h3><span class="num">3</span>仕事・適職・<wbr>金運</h3>' + paras(d.work) + '</section>' +
+        '<section class="cert-section essence"><h3><span class="num">1</span>あなたの本質 ―<wbr> 命式の中の自然</h3>' +
+          '<p class="lead">' + esc(e.lead) + '</p>' + paras([e.core]) +
+        '</section>' +
       '</div></div>';
 
     var page4 = '' +
       '<div class="cert-page pg-4"><div class="cert-frame">' +
+        '<section class="cert-section essence">' +
+          subH('陰陽と、生まれた季節') + paras(e.nature) +
+          subH('あなたの長所') + '<ul class="points">' + e.good.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+          subH('気をつけたいところ') + paras([e.care]) +
+          subH('あなたが輝くために') + paras([e.shine]) +
+        '</section>' +
+      '</div></div>';
+
+    var page5 = '' +
+      '<div class="cert-page pg-5"><div class="cert-frame">' +
+        '<section class="cert-section essence">' +
+          subH('心の原動力') + paras([e.motive]) +
+          subH('社会での顔と、素顔') + paras([e.face]) +
+          subH('ルーツと、これからの持ち味') + paras([e.roots]) +
+          subH('空亡（天中殺）') + paras([e.kuubou]) +
+        '</section>' +
+      '</div></div>';
+
+    var page6 = '' +
+      '<div class="cert-page pg-6"><div class="cert-frame">' +
+        '<section class="cert-section"><h3><span class="num">2</span>恋愛・結婚・<wbr>人間関係</h3>' +
+          subH('恋愛と結婚') + paras(d.love) +
+          subH('人間関係と相性') + paras(d.relation) +
+        '</section>' +
+      '</div></div>';
+
+    var page7 = '' +
+      '<div class="cert-page pg-7"><div class="cert-frame">' +
+        '<section class="cert-section"><h3><span class="num">3</span>仕事・適職・<wbr>金運</h3>' +
+          subH('仕事での力の生かし方') + paras([d.work.style]) +
+          '<dl class="work-list">' +
+            '<div><dt>向いている環境</dt><dd>' + esc(d.work.env) + '</dd></div>' +
+            '<div><dt>適職の例</dt><dd>' + esc(d.work.jobs) + '</dd></div>' +
+          '</dl>' +
+          subH('仕事運を上げるには') + paras([d.work.tip]) +
+          subH('金運') + paras(d.work.money) +
+        '</section>' +
         '<section class="cert-section"><h3><span class="num">4</span>エネルギーバランスと<wbr>開運アドバイス</h3>' +
           paras(r.sections.s2) +
           '<ul class="color-chips" aria-label="開運カラー">' + colors.join('') + '</ul>' +
+        '</section>' +
+      '</div></div>';
+
+    var page8 = '' +
+      '<div class="cert-page pg-8"><div class="cert-frame">' +
+        '<section class="cert-section">' +
+          subH('開運の石') +
           (d.stoneNote ? '<p class="stone-note">' + esc(d.stoneNote) + '</p>' : '') +
           '<ul class="stones">' + stones + '</ul>' +
+          subH('毎日の開運アクション') +
           paras(d.care, 'earcuff') +
         '</section>' +
         '<section class="cert-section"><h3><span class="num">5</span>これからの運気</h3>' +
-          (d.daiun ? '<p>' + esc(d.daiun) + '</p>' : '') +
+          paras(d.daiun) +
           '<ul class="years">' + d.years.map(function (y) { return '<li><b>' + y.label + '</b>　' + y.text + '</li>'; }).join('') + '</ul>' +
         '</section>' +
         '<p class="cert-closing">' + esc(r.closing) + '</p>' +
@@ -836,7 +921,9 @@
         '</footer>' +
       '</div></div>';
 
-    return '<div class="sheet">' + page4 + cover + '</div><div class="sheet">' + page2 + page3 + '</div>';
+    // 中とじの面付け（A4用紙2枚）：1枚目 表[8|1] 裏[2|7]、2枚目 表[6|3] 裏[4|5]
+    return '<div class="sheet">' + page8 + cover + '</div><div class="sheet">' + page2 + page7 + '</div>' +
+      '<div class="sheet">' + page6 + page3 + '</div><div class="sheet">' + page4 + page5 + '</div>';
   }
 
   function buildPlainTextDetailed(r) {
@@ -865,14 +952,39 @@
     L.push('③ 象意：' + r.steps.chips.map(function (c) { return c.pillar + '柱 ' + c.stem + '＝' + c.stemImg + '・' + c.branch + '＝' + c.branchImg; }).join('／'));
     L.push('思い描いた景色は……「' + r.landscapeTitle + '」');
     L.push('');
-    L.push('■1. 生まれ持った気質 ― あなたの中の自然');
-    d.s1.forEach(function (x) { L.push(x); });
+    var e = d.essence;
+    L.push('■1. あなたの本質 ― 命式の中の自然');
+    L.push(e.lead);
+    L.push(e.core);
+    L.push('【陰陽と、生まれた季節】');
+    e.nature.forEach(function (x) { L.push(x); });
+    L.push('【あなたの長所】');
+    e.good.forEach(function (x) { L.push('・' + x); });
+    L.push('【気をつけたいところ】');
+    L.push(e.care);
+    L.push('【あなたが輝くために】');
+    L.push(e.shine);
+    L.push('【心の原動力】');
+    L.push(e.motive);
+    L.push('【社会での顔と、素顔】');
+    L.push(e.face);
+    L.push('【ルーツと、これからの持ち味】');
+    L.push(e.roots);
+    L.push('【空亡（天中殺）】');
+    L.push(e.kuubou);
     L.push('');
     L.push('■2. 恋愛・結婚・人間関係');
+    L.push('【恋愛と結婚】');
     d.love.forEach(function (x) { L.push(x); });
+    L.push('【人間関係と相性】');
+    d.relation.forEach(function (x) { L.push(x); });
     L.push('');
     L.push('■3. 仕事・適職・金運');
-    d.work.forEach(function (x) { L.push(x); });
+    L.push(d.work.style);
+    L.push('向いている環境：' + d.work.env);
+    L.push('適職の例：' + d.work.jobs);
+    L.push('仕事運を上げるには：' + d.work.tip);
+    d.work.money.forEach(function (x) { L.push(x); });
     L.push('');
     L.push('■4. エネルギーバランスと開運アドバイス');
     r.sections.s2.forEach(function (x) { L.push(x); });
@@ -884,7 +996,7 @@
     d.care.forEach(function (x) { L.push(x); });
     L.push('');
     L.push('■5. これからの運気');
-    if (d.daiun) L.push(d.daiun);
+    d.daiun.forEach(function (x) { L.push(x); });
     d.years.forEach(function (y) { L.push('・' + y.label + '：' + y.text); });
     L.push('');
     L.push(r.closing);
