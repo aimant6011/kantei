@@ -1,6 +1,6 @@
 /* =========================================================
    salon de aimant — 陰陽五行・イヤーカフ鑑定書作成ツール
-   計算は calc.js（AimantCalc）、風景画は scene.js（AimantScene）
+   計算は calc.js（AimantCalc）、風景画は scene-book.js（AimantSceneBook）
    ========================================================= */
 (function () {
   'use strict';
@@ -194,7 +194,6 @@
   var MONTH_SEASON = [3, 3, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3];
   var MONTH_WORD = ['真冬', '晩冬', '早春', '春', '晩春', '初夏', '盛夏', '晩夏', '初秋', '秋', '晩秋', '初冬'];
   var HOUR_WORD = ['真夜中', '夜明け前', '夜明け', '早朝', '朝', '昼前', '真昼', '昼下がり', '夕方', '夕暮れ', '宵', '夜更け'];
-  var HOUR_SCENE = ['night', 'night', 'dawn', 'dawn', 'morning', 'day', 'day', 'day', 'day', 'evening', 'night', 'night'];
 
   /* ---------------------------------------------------------
      鑑定書データの組み立て
@@ -261,7 +260,16 @@
     var dmEl = ELEMENTS[k.dayElement];
     var name = input.name + ' 様';
     var season = MONTH_SEASON[p.month.branch];
-    var title = MONTH_WORD[p.month.branch] + 'の' + (p.hour ? HOUR_WORD[p.hour.branch] + '、' : '') + st.subject;
+    // 命式の景色（季節・五行・象意）：表紙の絵と景色の名前は、両方の鑑定書で同じものを使う
+    var layout = window.AimantSceneBook.compose({
+      dayStem: k.dayStem,
+      stems: [p.year.stem, p.month.stem, p.day.stem].concat(p.hour ? [p.hour.stem] : []),
+      branches: [p.year.branch, p.month.branch, p.day.branch].concat(p.hour ? [p.hour.branch] : []),
+      monthBranch: p.month.branch,
+      hourBranch: p.hour ? p.hour.branch : null,
+      count: k.count
+    });
+    var title = landscapeTitle(layout, p.hour ? p.hour.branch : null);
     var k1 = ELEMENT_INFO[k.kiyou[0]];
     var k2 = ELEMENT_INFO[k.kiyou[1]];
 
@@ -308,6 +316,7 @@
       input: input,
       k: k,
       title: title,
+      layout: layout,
       season: season,
       kiyou: [k1, k2],
       stones: stones,
@@ -343,20 +352,6 @@
     if (i.place) t += '　' + i.place + '出身';
     if (i.gender) t += '　' + i.gender;
     return t;
-  }
-
-  function sceneSvg(r) {
-    var i = r.input;
-    var p = r.k.pillars;
-    var total = r.k.count.reduce(function (a, b) { return a + b; }, 0);
-    return window.AimantScene.draw({
-      dayStem: r.k.dayStem,
-      season: r.season,
-      time: p.hour ? HOUR_SCENE[p.hour.branch] : 'day',
-      percent: r.k.count.map(function (c) { return Math.round((c / total) * 100); }),
-      seed: i.year * 10000 + i.month * 100 + i.day + (p.hour ? p.hour.branch * 7 : 0),
-      label: esc(r.title)
-    });
   }
 
   function chartHtml(r) {
@@ -433,10 +428,11 @@
           '<h2 class="cert-title">陰陽五行・<wbr>イヤーカフ鑑定書</h2>' +
           '<p class="cert-sub">FIVE ELEMENTS &amp; EAR CUFF READING</p>' +
         '</header>' +
-        '<div class="cert-divider">✦</div>' +
-        '<figure class="cert-scene">' +
-          '<div class="scene-art">' + sceneSvg(r) + '</div>' +
-          '<figcaption>あなたの命式の風景 ― <b>' + esc(r.title) + '</b></figcaption>' +
+        '<figure class="cert-scene book-scene">' +
+          '<div class="scene-frame"><div class="scene-art">' +
+            window.AimantSceneBook.draw({ layout: r.layout, seed: i.year * 10000 + i.month * 100 + i.day + (r.k.pillars.hour ? r.k.pillars.hour.branch * 7 : 0), label: esc(r.title) }) +
+          '</div></div>' +
+          '<figcaption><span>思い描いた景色は……</span><b>' + esc(r.title) + '</b></figcaption>' +
         '</figure>' +
         '<div class="cover-who">' +
           '<p class="cert-name">' + esc(i.name) + '<small>様</small></p>' +
@@ -698,15 +694,8 @@
     var r = buildReport(input, now);
     var k = r.k;
     var p = k.pillars;
-    var layout = window.AimantSceneBook.compose({
-      dayStem: k.dayStem,
-      stems: [p.year.stem, p.month.stem, p.day.stem].concat(p.hour ? [p.hour.stem] : []),
-      branches: [p.year.branch, p.month.branch, p.day.branch].concat(p.hour ? [p.hour.branch] : []),
-      monthBranch: p.month.branch,
-      hourBranch: p.hour ? p.hour.branch : null,
-      count: k.count
-    });
-    var title = landscapeTitle(layout, p.hour ? p.hour.branch : null);
+    var layout = r.layout;
+    var title = r.title;
     var stars = countStars(k);
     // 開運アドバイスの石：「自動」は喜用五行の中から、生まれた季節に合う石を選ぶ
     var season = MONTH_SEASON[p.month.branch];

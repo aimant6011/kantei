@@ -431,6 +431,25 @@ textarea {
   font-size: var(--c-size);
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
+  /* 印刷で読みやすいよう、鑑定書の中だけ文字を濃く、色をはっきりさせる */
+  --text: #3a2b27;
+  --text-soft: #5c4a44;
+  --gold: #a9823f;
+  --gold-light: #d6bb82;
+  --rose: #b97770;
+  --blush: #fbe1e7;
+  --blush-deep: #eec2cc;
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* 命式の風景画・五行の棒グラフ・開運カラーの色をはっきりと */
+.certificate .scene-art svg {
+  filter: saturate(1.8) contrast(1.12);
+}
+.certificate .balance .bar span,
+.certificate .color-chips i {
+  filter: saturate(1.8) brightness(0.88);
 }
 
 /* 鑑定書の1ページ（印刷ではA4の1面） */
@@ -490,9 +509,9 @@ textarea {
   outline: 1px solid var(--gold-light);
   outline-offset: -6px;
   background:
-    radial-gradient(circle at 0 0, rgba(247, 236, 230, 0.9) 0, transparent 30%),
-    radial-gradient(circle at 100% 100%, rgba(247, 236, 230, 0.9) 0, transparent 30%),
-    var(--white);
+    radial-gradient(circle at 0 0, rgba(249, 210, 220, 0.95) 0, transparent 34%),
+    radial-gradient(circle at 100% 100%, rgba(249, 210, 220, 0.95) 0, transparent 34%),
+    #fffafb;
 }
 
 @container (max-width: 520px) {
@@ -504,10 +523,10 @@ textarea {
 /* 四隅の飾り */
 .cert-frame::before,
 .cert-frame::after {
-  content: "❦";
+  content: "✦";
   position: absolute;
   color: var(--gold);
-  font-size: 1.1em;
+  font-size: 1.15em;
   line-height: 1;
 }
 
@@ -640,7 +659,7 @@ textarea {
   padding: 0.9em 1.1em;
   border: 1px solid var(--gold-light);
   border-radius: 10px;
-  background: rgba(247, 236, 230, 0.45);
+  background: rgba(250, 218, 227, 0.5);
 }
 .cert-greeting h3 {
   margin: 0 0 0.5em;
@@ -711,7 +730,7 @@ textarea {
 .cert-chart,
 .cert-side {
   padding: 0.6em 0.8em;
-  background: rgba(247, 236, 230, 0.55);
+  background: rgba(250, 218, 227, 0.6);
   border-radius: 10px;
 }
 
