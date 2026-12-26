@@ -464,6 +464,24 @@ textarea {
 .sheet {
   display: contents;
 }
+
+/* 詳しい鑑定書のページ番号（枠の外・下の中央） */
+.cert-page.has-num {
+  position: relative;
+}
+.cert-page.has-num::after {
+  content: "- " attr(data-num) " -";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.1em;
+  text-align: center;
+  font-family: "Times New Roman", serif;
+  font-size: 0.72em;
+  letter-spacing: 0.15em;
+  line-height: 1;
+  color: var(--gold);
+}
 .pg-1 { order: 1; }
 .pg-2 { order: 2; }
 .pg-3 { order: 3; }

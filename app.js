@@ -917,7 +917,8 @@
       '</footer></div>');
     r.flowBlocks = B;
 
-    var inner = function (n) { return '<div class="cert-page pg-' + n + '"><div class="cert-frame flow-page" data-page="' + n + '"></div></div>'; };
+    // 中のページ（2〜7）には、枠の外の下にページ番号を入れる
+    var inner = function (n) { return '<div class="cert-page pg-' + n + ' has-num" data-num="' + n + '"><div class="cert-frame flow-page" data-page="' + n + '"></div></div>'; };
 
     // 8ページ目（裏表紙）：文章は入れず、サロン名だけ
     var back = '' +
