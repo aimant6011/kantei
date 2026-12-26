@@ -125,10 +125,14 @@
       var big = ds === 2;
       var r = big ? 38 : (L.sun === 'strong' ? 28 : 20);
       if (s === 3) r *= 0.9;
-      sun = { x: big ? 200 : (time === 'evening' ? 96 : 300), y: { dawn: 176, morning: 104, day: 70, evening: 168 }[time], r: r };
+      sun = { x: big ? (L.mountain === 'big' ? 296 : 200) : (time === 'evening' ? 96 : 300), y: { dawn: 176, morning: 104, day: 70, evening: 168 }[time], r: r };
       if (big && time === 'day') sun.y = 82;
+      // 丙（太陽）の人は、山や地平線に隠れないよう高めに描く
+      if (big) sun.y = Math.min(sun.y, 100);
       var warm = time === 'dawn' || time === 'evening';
-      var core = warm ? '#f7a66e' : (s === 3 ? '#fbe2a0' : '#fcd56a');
+      // 印刷しても見えるよう、はっきりした色にする
+      var core = warm ? '#f58a4a' : (s === 3 ? '#fbbf3c' : '#fbb42a');
+      var rim = warm ? '#e0652e' : '#ec8f1e';
       defs.push('<radialGradient id="sc-glow"><stop offset="0" stop-color="' + core + '" stop-opacity=".85"/><stop offset=".4" stop-color="' + core +
         '" stop-opacity=".28"/><stop offset="1" stop-color="' + core + '" stop-opacity="0"/></radialGradient>');
       g.push('<circle cx="' + sun.x + '" cy="' + sun.y + '" r="' + f(r * 3.6) + '" fill="url(#sc-glow)"/>');
@@ -137,11 +141,11 @@
           var a = (Math.PI * 2 * k) / 12 + 0.13;
           g.push('<path d="M' + f(sun.x + Math.cos(a - 0.07) * (r + 6)) + ' ' + f(sun.y + Math.sin(a - 0.07) * (r + 6)) + ' L' + f(sun.x + Math.cos(a) * (r + (k % 2 ? 22 : 34))) + ' ' +
             f(sun.y + Math.sin(a) * (r + (k % 2 ? 22 : 34))) + ' L' + f(sun.x + Math.cos(a + 0.07) * (r + 6)) + ' ' + f(sun.y + Math.sin(a + 0.07) * (r + 6)) +
-            ' Z" fill="' + core + '" opacity=".75"/>');
+            ' Z" fill="' + core + '" opacity=".9"/>');
         }
       }
-      g.push('<circle cx="' + sun.x + '" cy="' + sun.y + '" r="' + f(r) + '" fill="' + core + '"/>');
-      g.push('<circle cx="' + f(sun.x - r * 0.25) + '" cy="' + f(sun.y - r * 0.25) + '" r="' + f(r * 0.55) + '" fill="#fff7dc" opacity=".55"/>');
+      g.push('<circle cx="' + sun.x + '" cy="' + sun.y + '" r="' + f(r) + '" fill="' + core + '" stroke="' + rim + '" stroke-width="' + (big ? 3 : 2) + '"/>');
+      g.push('<circle cx="' + f(sun.x - r * 0.25) + '" cy="' + f(sun.y - r * 0.25) + '" r="' + f(r * 0.5) + '" fill="#fff3c8" opacity=".45"/>');
     }
 
     /* ---- 雲（水が多いほど雲が増える） ---- */
@@ -151,7 +155,7 @@
       for (var cl = 0; cl < nc; cl++) {
         var cx = 30 + rng() * 340;
         var cy = 30 + rng() * 90;
-        if (sun && Math.abs(cx - sun.x) < 60 && Math.abs(cy - sun.y) < 50) cx = (cx + 170) % 360 + 20;
+        if (sun && Math.abs(cx - sun.x) < sun.r + 70 && Math.abs(cy - sun.y) < sun.r + 40) cx = sun.x < 200 ? 250 + rng() * 120 : 20 + rng() * 110;
         g.push(cloud(cx, cy, 0.7 + rng() * 0.6, L.cloudy));
       }
     }

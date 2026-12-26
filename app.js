@@ -931,6 +931,18 @@
       '<div class="sheet">' + inner(6) + inner(3) + '</div><div class="sheet">' + inner(4) + inner(5) + '</div>';
   }
 
+  // ページの中身が枠に収まっていなければ true。
+  // 印刷するブラウザやプリンターで文字の高さが少し変わってもはみ出さないよう、下にゆとりを残す
+  function overfull(page) {
+    if (page.scrollHeight > page.clientHeight) return true;
+    var last = page.lastElementChild;
+    if (!last) return false;
+    var pad = parseFloat(getComputedStyle(page).paddingBottom) || 0;
+    var bottom = last.getBoundingClientRect().bottom - page.getBoundingClientRect().top;
+    var slack = Math.max(6, page.clientHeight * 0.03);
+    return bottom > page.clientHeight - pad - slack;
+  }
+
   // ブロックを2〜7ページ目へ順に流し込む。全部入れば true
   function flowInto(root, blocks) {
     var pages = [];
@@ -945,7 +957,9 @@
       tmp.innerHTML = blocks[b];
       var el = tmp.firstChild;
       pages[pi].appendChild(el);
-      while (pages[pi].scrollHeight > pages[pi].clientHeight) {
+      // 印刷するブラウザやプリンターによって文字の高さが少し変わっても枠からはみ出ないよう、
+      // 下に1行分ほどのゆとりを残して流し込む
+      while (overfull(pages[pi])) {
         if (pages[pi].children.length === 1 || pi === pages.length - 1) return false;
         pages[pi].removeChild(el);
         pi++;
@@ -1196,6 +1210,11 @@
       cert.innerHTML = renderCertificate(current);
     }
     fitPrintSize();
+    // 鑑定書の文字に使うフォントは、必要な文字の分だけあとから読み込まれる。
+    // 読み込みが終わると文字の高さが変わるので、そのたびにページ割りと文字の大きさを測り直す
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { if (current) fitPrintSize(); });
+    }
 
     calcNote.innerHTML = calcNoteHtml(current);
     calcNote.hidden = false;
@@ -1277,12 +1296,21 @@
   hSel.addEventListener('change', function () { minSel.disabled = hSel.value === ''; });
   form.addEventListener('submit', function (e) { e.preventDefault(); generate(); });
   copyBtn.addEventListener('click', copyText);
-  printBtn.addEventListener('click', function () { if (current) window.print(); });
+  printBtn.addEventListener('click', function () {
+    if (!current) return;
+    // フォントの読み込みが終わってから測り直して印刷する（はみ出し防止）
+    var go = function () { fitPrintSize(); window.print(); };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go, go);
+    else go();
+  });
 
   fillSelects();
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { if (current) fitPrintSize(); });
+    if (document.fonts.addEventListener) {
+      document.fonts.addEventListener('loadingdone', function () { if (current) fitPrintSize(); });
+    }
   }
   window.addEventListener('beforeprint', function () { if (current) fitPrintSize(); });
 
